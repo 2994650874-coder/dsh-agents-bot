@@ -48,9 +48,9 @@ async function main() {
     assert.ok(!mod.inject.includes('sessionProjections'))
   })
 
-  check('key 带插件前缀，stateVersion=2 避免恢复旧错误口径的检查点', () => {
+  check('key 带插件前缀，stateVersion=3 避免恢复旧错误口径的检查点', () => {
     assert.equal(def.key, 'agentsBot')
-    assert.equal(def.stateVersion, 2)
+    assert.equal(def.stateVersion, 3)
   })
 
   check('注册表要的三个成员都在', () => {
@@ -101,7 +101,8 @@ async function main() {
       jobs: {},
       bg: 0,
       compacting: false,
-      errorAt: 0
+      errorAt: 0,
+      errorKind: null
     })
   })
 
@@ -292,7 +293,7 @@ async function main() {
   check('视图不带 callId（不把内部键泄露到线上）', () => {
     const s = fold([ev('tool/call', 100, { callId: 'secret-call-id', name: 'pwsh' })])
     const v = def.wire.view(s)
-    assert.deepEqual(Object.keys(v).sort(), ['bg', 'compacting', 'errorAt', 'tool', 'tools'])
+    assert.deepEqual(Object.keys(v).sort(), ['bg', 'compacting', 'errorAt', 'errorKind', 'tool', 'tools'])
     assert.ok(!JSON.stringify(v).includes('secret-call-id'))
   })
 
@@ -303,3 +304,4 @@ main().catch((e) => {
   console.error(e)
   process.exit(1)
 })
+

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
-import { report } from '../../tools/shot-util.mjs'
+import { report } from '../../工程工具/shot-util.mjs'
 import { resolveBrowserExecutable } from './browser-executable.mjs'
 const root=resolve(fileURLToPath(new URL('../../',import.meta.url)))
 const {build}=createRequire(import.meta.url)('../../node_modules/esbuild')
@@ -51,21 +51,21 @@ test('G2 real isolated iframe unmounts on explicit switch and remounts on return
   assert.equal(await page.locator('[data-block=main-bot-size]').count(),0,'sidebar manual appearance never renders main-only size')
   assert.equal(await page.getByTestId('g3-look-target').count(),0,'sidebar appearance has no double-Bot editor switch')
   assert.equal(await page.getByRole('slider').count(),0,'sidebar has no size slider when appearance is open')
-  const sideOpen=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-537x437-sidebar-manual-open.png');await page.screenshot({path:sideOpen});report(sideOpen)
+  const sideOpen=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-537x437-sidebar-manual-open.png');await page.screenshot({path:sideOpen});report(sideOpen)
   await page.evaluate(()=>window.__g2.remount())
   assert.equal(await page.locator('.davf-custbox').count(),1,'remount preserves manually opened appearance')
   assert.equal(await page.locator('#davf-main-bot-size').count(),0,'remount cannot expose main size in sidebar')
   await page.getByRole('button',{name:'外观',exact:true}).click()
   const own=await page.locator('.davf-body').boundingBox()
   const source=await page.frameLocator('iframe[title="隔离活动 AI"]').locator('article svg').first().boundingBox()
-  const before=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-537x437-real-sidebar-before.png');await page.screenshot({path:before});report(before)
+  const before=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-537x437-real-sidebar-before.png');await page.screenshot({path:before});report(before)
   await page.getByRole('switch',{name:'Bot 展示位置'}).click()
   await page.getByTestId('main-overlay-g2-hit').waitFor()
   assert.equal(await page.locator('.davf-custbox').count(),0,'entering Desktop mode does not open appearance')
   const headingRect=await page.locator('.davf-g2-placeholder-title').boundingBox()
   const botRect=await page.locator('.davf-g1-entity svg[aria-label="agent 头像"]').boundingBox()
   assert.ok(headingRect.y>=botRect.y+botRect.height+4,'default main Bot must not cover the status title: '+JSON.stringify({headingRect,botRect}))
-  const mainClosed=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-537x437-main-closed.png');await page.screenshot({path:mainClosed});report(mainClosed)
+  const mainClosed=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-537x437-main-closed.png');await page.screenshot({path:mainClosed});report(mainClosed)
   await page.getByRole('button',{name:'外观',exact:true}).click()
   assert.equal(await page.locator('.davf-custbox').count(),1,'main appearance still opens manually')
   assert.equal(await page.locator('.davf-picker-head').filter({hasText:'外观 · 全局'}).count(),1)
@@ -97,7 +97,7 @@ test('G2 real isolated iframe unmounts on explicit switch and remounts on return
   assert.equal(await page.locator('.davf-g2-placeholder svg.davf-g2-still').count(),1,'sidebar retains a static image at the original area')
   assert.equal(await page.locator('.davf-g2-placeholder svg[aria-label="agent 头像"]').count(),0,'sidebar image is not a second Bot silhouette')
   assert.equal(await page.locator('.davf-g1-entity svg[aria-label="agent 头像"]').count(),1,'only main frame contains the active Bot')
-  const after=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-537x437-real-sidebar-after.png');await page.screenshot({path:after});report(after)
+  const after=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-537x437-real-sidebar-after.png');await page.screenshot({path:after});report(after)
   const beforeLook=await page.locator('.davf-g1-entity svg[aria-label="agent 头像"]').evaluate(el=>el.innerHTML)
   await page.evaluate(()=>window.__g2.setLook(undefined,{...window.__g2.getUi().look,color:'rouge',shape:'triangle'}))
   await page.waitForFunction(previous=>document.querySelector('.davf-g1-entity svg[aria-label="agent 头像"]').innerHTML!==previous,beforeLook)
@@ -176,7 +176,7 @@ test('G2 real isolated iframe unmounts on explicit switch and remounts on return
    await page.locator('#davf-main-bot-size').scrollIntoViewIfNeeded()
    const control=await page.locator('#davf-main-bot-size').boundingBox(),region=await page.locator('.davf-custbody').boundingBox()
    assert.ok(control&&region&&control.y>=region.y&&control.y+control.height<=region.y+region.height,'slider remains reachable at '+width+'x'+height)
-   if(width===1280){const wide=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-1280x800-main-size.png');await page.screenshot({path:wide});report(wide)}
+   if(width===1280){const wide=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-1280x800-main-size.png');await page.screenshot({path:wide});report(wide)}
   }
   await page.setViewportSize({width:537,height:437})
   await page.getByRole('switch',{name:'Bot 展示位置'}).click()
@@ -189,7 +189,7 @@ test('G2 real isolated iframe unmounts on explicit switch and remounts on return
    assert.ok(title&&button,'expanded sidebar retains both title and edit button')
    if(width===300)assert.ok(title.y>=button.y+button.height,'300x600 expanded sidebar title clears edit chip')
    else console.log('known pre-existing 537x437 two-cell expanded overlap px:',Math.max(0,+(button.y+button.height-title.y).toFixed(1)))
-   const path=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-'+width+'x'+height+'-two-cell-edit.png');await page.screenshot({path});report(path)
+   const path=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-'+width+'x'+height+'-two-cell-edit.png');await page.screenshot({path});report(path)
   }
   const editTarget=page.getByRole('button',{name:'修改第2格外观'})
   await editTarget.click()
@@ -216,7 +216,7 @@ test('G2 real isolated iframe unmounts on explicit switch and remounts on return
   console.log('300x600 default slider left/center/right:',narrowHits)
   assert.ok(narrowHits.points[0].clickable,'300px synthetic viewport retains at least the left slider handle')
   if(!narrowHits.points[1].clickable){
-   const obstructedShot=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-300x600-main-size-overlap-known.png');await page.screenshot({path:obstructedShot});report(obstructedShot)
+   const obstructedShot=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-300x600-main-size-overlap-known.png');await page.screenshot({path:obstructedShot});report(obstructedShot)
    const bot=page.getByTestId('main-overlay-g2-hit'),b=await bot.boundingBox()
    assert.ok(b,'floating Bot remains draggable away from sidebar controls')
    await page.mouse.move(b.x+b.width/2,b.y+b.height/2)
@@ -232,11 +232,11 @@ test('G2 real isolated iframe unmounts on explicit switch and remounts on return
    await page.waitForFunction(()=>document.querySelector('.davf-g1-entity svg')?.getAttribute('width')==='192')
    assert.equal(await page.evaluate(()=>window.__g2.getUi().mainBotSize),192,'pointer-driven slider restores max size')
   }
-  const scrolledShot=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-300x600-main-size-scroll.png');await page.screenshot({path:scrolledShot});report(scrolledShot)
+  const scrolledShot=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-300x600-main-size-scroll.png');await page.screenshot({path:scrolledShot});report(scrolledShot)
   await page.setViewportSize({width:537,height:437})
   await mainSize.scrollIntoViewIfNeeded()
   console.log('537x437 slider left/center/right:',await sliderHits())
-  const mainSize537=resolve(root,'preview/main-overlay-g2-7-shared-ball-preview-537x437-main-size-scrolled.png');await page.screenshot({path:mainSize537});report(mainSize537)
+  const mainSize537=resolve(root,'预览/main-overlay-g2-7-shared-ball-preview-537x437-main-size-scrolled.png');await page.screenshot({path:mainSize537});report(mainSize537)
   const prior=await page.locator('.davf-g1-entity svg[aria-label="agent 头像"]').evaluate(el=>el.innerHTML)
   await page.locator('.davf-colors button[title="蓝"]').click()
   await page.waitForFunction(previous=>document.querySelector('.davf-g1-entity svg[aria-label="agent 头像"]').innerHTML!==previous,prior)

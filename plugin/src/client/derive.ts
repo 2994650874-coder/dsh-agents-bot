@@ -54,6 +54,7 @@ export interface AvatarProjection {
   compacting: boolean
   /** 最近一次失败的日志时刻（0 = 从未）。 */
   errorAt: number
+  errorKind?: 'http' | 'provider' | null
 }
 
 /** Team 成员阶段（来自 `agentTeam` 投影）。 */
@@ -69,6 +70,7 @@ export interface DeriveInput {
   sleepMinutes: number
   /** Team 成员阶段（有的话）。`provisioning` 直接判启动中。 */
   teamPhase?: TeamPhase
+  livePhase?: 'thinking' | 'streaming' | 'sending' | 'receiving' | 'system-error'
 }
 
 /**
@@ -100,15 +102,17 @@ function isChildRow(row: SessionRow | undefined): boolean {
  * 用对象参数而不是位置参数：这里已经有六个输入，位置传参错一个
  * 就是「状态偶尔不对」，排查成本远高于写这行对象的成本。
  */
-export function deriveActivity({ row, status, proj, now, sleepMinutes, teamPhase }: DeriveInput): Activity {
+export function deriveActivity({ row, status, proj, now, sleepMinutes, teamPhase, livePhase }: DeriveInput): Activity {
   /* ── 1. 出错 ──────────────────────────────────────────────────────── */
   // `errorAt` 是日志时刻，宿主用同一个 Date.now 基准，所以可以直接比。
   if (proj !== undefined && proj.errorAt > 0 && now - proj.errorAt < ERROR_WINDOW_MS) {
-    return 'error'
+    return proj.errorKind === 'http' ? 'warning' : 'error'
   }
 
   /* ── 2. 等待确认 ──────────────────────────────────────────────────── */
   if (status?.pendingInteraction) return 'waiting'
+  if (teamPhase === 'failed') return 'error'
+  if (livePhase === 'system-error') return 'system_error'
 
   /* ── 3. 启动中（子代理）───────────────────────────────────────────── */
   if (teamPhase === 'provisioning') return 'spawning'
@@ -141,10 +145,11 @@ export function deriveActivity({ row, status, proj, now, sleepMinutes, teamPhase
   if (proj !== undefined && proj.bg > 0) return 'background'
 
   /* ── 7. 刚完成 ────────────────────────────────────────────────────── */
-  if (status?.completionUnread) return 'done'
+  const running = status?.running ?? row?.running ?? false
+  if (!running && status?.completionUnread) return 'done'
 
   /* ── 8. 思考中 ────────────────────────────────────────────────────── */
-  const running = status?.running ?? row?.running ?? false
+  if (running && livePhase) return livePhase
   if (running) return 'thinking'
 
   /* ── 9. 休眠 / 空闲 ───────────────────────────────────────────────── */
@@ -157,7 +162,7 @@ export function deriveActivity({ row, status, proj, now, sleepMinutes, teamPhase
    * 对账时才发现两边口径对不上 —— 所以删掉了。
    */
   const lastActive = row?.updatedAt ?? 0
-  if (lastActive > 0 && now - lastActive > sleepMinutes * 60_000) return 'sleep'
+  if (sleepMinutes > 0 && lastActive > 0 && now - lastActive > sleepMinutes * 60_000) return 'sleep'
 
   return 'idle'
 }

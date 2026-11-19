@@ -30,7 +30,7 @@ export const STYLE = `
   font:11px/1.5 sans-serif;color:var(--dsw-alias-label-primary);pointer-events:none}
 @media (prefers-reduced-motion: reduce){.davf-g1-entity,.davf-g1-hit{transition:none!important;animation:none!important}}
 .davf-g2-error{position:fixed;bottom:8px;left:8px;right:8px;margin:auto;max-width:260px;text-align:center;pointer-events:none;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1);border-radius:6px;font-size:11px;line-height:1.5}
-.davf-g2-placeholder{flex:1;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);font-size:12px}.davf-g2-placeholder:not(.is-compact){gap:96px}.davf-g2-placeholder svg{max-width:96px;max-height:96px}.davf-g2-placeholder.is-compact .davf-g2-still{display:none}.davf-g2-placeholder-copy{width:100%;max-width:260px;padding:0 8px;box-sizing:border-box;text-align:center}.davf-g2-placeholder-title{display:block;color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600;line-height:1.5}.davf-g2-placeholder-subtitle{display:block;margin-top:3px;color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600;line-height:1.5}.davf-g2-placeholder-hint{display:block;margin-top:16px;font-size:12px;line-height:1.6}.davf-g2-still{color:var(--dsw-alias-label-tertiary,#8b94a5);opacity:.48;pointer-events:none}
+.davf-g2-placeholder{flex:1;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);font-size:12px}.davf-g2-placeholder:not(.is-compact){gap:96px}.davf-g2-placeholder svg{max-width:96px;max-height:96px}.davf-g2-placeholder-copy{width:100%;max-width:260px;padding:0 8px;box-sizing:border-box;text-align:center}.davf-g2-placeholder-title{display:block;color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600;line-height:1.5}.davf-g2-placeholder-subtitle{display:block;margin-top:3px;color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600;line-height:1.5}.davf-g2-placeholder-hint{display:block;margin-top:16px;font-size:12px;line-height:1.6}.davf-g2-shutdown{display:flex;width:96px;height:96px;flex-shrink:0;align-items:center;justify-content:center;pointer-events:none}
 .davf-g2-switch{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:1px 4px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;cursor:pointer;-webkit-app-region:no-drag}
 .davf-g2-switch:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#3964fe);outline-offset:2px}
 .davf-g2-switch-track{width:31px;height:15px;border-radius:999px;display:flex;align-items:center;padding:2px;box-sizing:border-box;background:var(--dsw-alias-border-l1,#a0a6b0);transition:background .16s}
@@ -90,7 +90,7 @@ export const STYLE = `
 .davf-cell-tag{position:absolute;left:50%;top:2px;transform:translateX(-50%);
   border:1px solid var(--dsw-alias-border-l2);border-radius:999px;
   background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);
-  font:inherit;font-size:9.5px;line-height:1;padding:3px 7px;cursor:pointer;white-space:nowrap;
+  font:inherit;font-size:12px;font-weight:600;line-height:1.3;padding:7px 12px;min-height:30px;max-width:calc(100% - 8px);box-sizing:border-box;cursor:pointer;white-space:normal;
   transition:.14s;z-index:1}
 .davf-cell-tag:hover{border-color:var(--dsw-alias-state-business-primary,#3964fe);
   color:var(--dsw-alias-state-business-primary,#3964fe)}
@@ -177,12 +177,10 @@ export const STYLE = `
 .davf-chip:hover{border-color:var(--dsw-alias-border-l1);color:var(--dsw-alias-label-primary)}
 .davf-chip.is-on{border-color:var(--dsw-alias-state-business-primary,#3964fe);
   background:var(--dsw-alias-state-business-primary,#3964fe);color:#fff}
-/* 表情 16 项排 6+5+5：后两行居中，比 6+6+4 更均衡。
-   12 列中每项占两列，首项从第 2 列起可让五项两边各留一列。 */
-.davf-expressions{display:grid;flex:1;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;min-width:0}
-.davf-expressions .davf-chip{grid-column:span 2;min-width:0;padding:3px 1px;font-size:9px;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.davf-expressions .davf-chip:nth-child(7),.davf-expressions .davf-chip:nth-child(12){grid-column:2 / span 2}
-.davf-expressions .davf-cust-note{grid-column:1/-1}
+.dav-balanced-row{display:flex;gap:5px;min-width:0;width:100%}
+.dav-balanced-row>button{flex:1 1 0;min-width:0}
+.davf-expressions{display:flex;flex-direction:column;flex:1;gap:5px;min-width:0}
+.davf-expressions .davf-chip{min-width:0;padding:3px 1px;font-size:9px;text-align:center}
 /* 行尾的小字说明：试片只影响哪一格、帧率是全局的、表情只在空闲可见。
    不换行、不抢焦点，只是让「为什么只有一个格子变了」有答案。 */
 .davf-cust-note{font-size:10px;color:var(--dsw-alias-label-tertiary);
@@ -225,7 +223,7 @@ export const STYLE = `
 .davf-color.is-on{border-color:var(--dsw-alias-label-primary);transform:scale(1.08)}
 
 /* 116px 级窄栏无法同时容纳五个完整图标/文字：此时以可读和可点为先，
-   两列纵向滚动；正常宽度仍保持形状 5+5+5、表情 6+5+5 三排。 */
+   两列纵向滚动；表情由实测宽度均衡分行。 */
 @container (max-width:256px){
   .davf-picker-head{flex-wrap:wrap;gap:2px;padding:6px 4px}
   .davf-picker-hint{margin-left:0;white-space:normal;overflow-wrap:anywhere;min-width:0}
@@ -340,6 +338,9 @@ export const STYLE = `
    总高 368px，而框还是写死的 288px —— 右边探出一截，正是用户第 100 轮
    报的「上下差太多」的形状。把框改成 stretch + min-height，两边永远齐平；
    而 bot 的绘制尺寸不变，288 那条「旧值 96 的三倍」的判据仍然成立。 */
+.davs-state-browser{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.davs-state-group{display:flex;flex-direction:column;gap:5px}
+.davs-state-group h5{margin:0;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
 .davs-preview-bot{flex-shrink:0;width:288px;min-height:288px;align-self:stretch;
   display:flex;align-items:center;justify-content:center;border-radius:10px;
   background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);
@@ -460,6 +461,8 @@ export const STYLE = `
   border-radius:6px;white-space:nowrap;flex-shrink:0}
 
 /* ── 芯片组（休眠阈值 / 帧率 / 试片选择）── */
+.davs-balanced-chips{display:grid;gap:5px;min-width:0;width:100%}
+.davs-balanced-chips .davs-chip{min-width:0;padding-left:3px;padding-right:3px;white-space:nowrap;text-align:center}
 .davs-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .davs-chip{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);
   color:var(--dsw-alias-label-secondary);border-radius:7px;padding:4px 9px;

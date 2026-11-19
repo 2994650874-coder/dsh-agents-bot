@@ -38,13 +38,16 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Bot } from './Bot'
+import { BalancedChips } from './BalancedChips'
+import { ShutdownAnchor } from './MainAnimationLayer'
+import { useLiveSignals } from './useLiveSignals'
 import { switchToMain, switchToSidebar, useMainOverlayMode } from './mainOverlayMode'
 import { IsolatedGrid } from './IsolatedGrid'
 import { IsolationControls } from './IsolationControls'
 import { snapshotForChild } from './bridgeSnapshot'
 import { createOpaqueIds } from '../isolation/protocol.mjs'
 import { activeSessionOf, unavailableSessionIds, deriveAgents, countDescendants, type AgentRow } from './agents'
-import { COLORS, COLOR_OPTIONS, EXPRESSION_OPTIONS, SHAPE_OPTIONS, inShapePreset, presetLookAt, type AvatarLook } from './look'
+import { inkOf, COLOR_OPTIONS, EXPRESSION_OPTIONS, SHAPE_OPTIONS, inShapePreset, presetLookAt, type AvatarLook } from './look'
 import { MonitorPicker } from './Picker'
 import {
   MAX_MONITORED,
@@ -171,6 +174,7 @@ function AvatarPanelBody({ useSessions, useSessionStatus, useWorkspaces, mode, p
 
   /** 切换先在内存计算候选顺序，提交放在 layout effect，不在渲染时写 store。 */
   const shownIds = useMemo(() => activeId ? monitoredList(activeId, picked, unavailable) : [], [activeId, picked, unavailable])
+  const livePhases = useLiveSignals(shownIds)
   useLayoutEffect(() => visitMonitored(activeId, unavailable), [activeId, unavailable])
 
   /**
@@ -195,8 +199,8 @@ function AvatarPanelBody({ useSessions, useSessionStatus, useWorkspaces, mode, p
   }, [])
 
   const agents: AgentRow[] = useMemo(
-    () => deriveAgents(list, status, now, sleepMinutes),
-    [list, status, now, sleepMinutes]
+    () => deriveAgents(list, status, now, sleepMinutes, livePhases),
+    [list, status, now, sleepMinutes, livePhases]
   )
   const agentById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents])
 
@@ -253,16 +257,24 @@ function AvatarPanelBody({ useSessions, useSessionStatus, useWorkspaces, mode, p
    * 格子区的实测尺寸 —— 只用于算头像大小，不参与朝向判断。
    * 单独一个 observer：它随朝向/格数/面板开合变化，正是「当前真实可用空间」。
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (mode !== 'sidebar') return
     const el = gridRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
+    const update = (w: number, h: number) => {
+      // Hidden/detached nodes have no usable size. Rebind and measure the new
+      // sidebar node on every placement change instead of retaining a zero box.
+      if (w > 0 && h > 0) setBox(prev => prev.w === w && prev.h === h ? prev : { w, h })
+    }
+    const initial = el.getBoundingClientRect()
+    update(initial.width, initial.height)
     const ro = new ResizeObserver((entries) => {
       const r = entries[0]?.contentRect
-      if (r) setBox({ w: r.width, h: r.height })
+      if (r) update(r.width, r.height)
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [customizer, picker, count, isolationError, retryKey])
+  }, [mode, customizer, picker, count, isolationError, retryKey])
 
   /**
    * 每格自己名下有几个子代理。
@@ -389,7 +401,7 @@ function AvatarPanelBody({ useSessions, useSessionStatus, useWorkspaces, mode, p
         ) : null}
 
         {mode === 'main' ? (
-          <div className={'davf-g2-placeholder'+(customizer || picker ? ' is-compact' : '')} role="status"><svg className="davf-g2-still" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect x="23" y="30" width="50" height="38" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="60" cy="40" r="3" fill="currentColor" /><path d="M29 61 41 49l8 8 8-7 10 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><div className="davf-g2-placeholder-copy"><strong className="davf-g2-placeholder-title">我在 DSH 桌面活动</strong><span className="davf-g2-placeholder-subtitle">侧边栏可以关闭</span><span className="davf-g2-placeholder-hint">调整大小或外观，请点击上方「外观」</span></div></div>
+          <div className={'davf-g2-placeholder'+(customizer || picker ? ' is-compact' : '')} role="status">{!customizer && !picker ? <ShutdownAnchor /> : null}<div className="davf-g2-placeholder-copy"><strong className="davf-g2-placeholder-title">我在 DSH 桌面活动</strong><span className="davf-g2-placeholder-subtitle">侧边栏可以关闭</span><span className="davf-g2-placeholder-hint">调整大小或外观，请点击上方「外观」</span></div></div>
         ) : isolationError ? (
           <div className="davf-isolation-error" role="status">
             <span>独立画面暂不可用：{isolationError}</span>
@@ -520,7 +532,7 @@ function Customizer({
                 key={id}
                 className={`davf-color${look.color === id ? ' is-on' : ''}`}
                 title={label}
-                style={{ background: COLORS.find((c) => c.id === id)?.hex ?? '#000' }}
+                style={{ background: inkOf(id) }}
                 onClick={() => onLook({ ...look, color: id })}
               />
             ))}
@@ -530,6 +542,7 @@ function Customizer({
         <div className="davf-cust-row">
           <span className="davf-cust-label">表情</span>
           <div className="davf-chips davf-expressions">
+            <BalancedChips count={Object.keys(EXPRESSION_OPTIONS).length} className="davf-expression-options">
             {Object.entries(EXPRESSION_OPTIONS).map(([id, label]) => (
               <button
                 key={id}
@@ -540,6 +553,7 @@ function Customizer({
                 {label}
               </button>
             ))}
+            </BalancedChips>
             {/* 必须写出来：表情平时只在空闲时看得见。
                 这是引擎的硬约束（只有 idle 是 baseFace），不是 bug。
                 注意措辞：调外观时作用对象被强制静止，所以此刻**看得见**变化；

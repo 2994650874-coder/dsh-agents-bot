@@ -30,7 +30,7 @@ export function IsolationControls({ shownIds, displayNames, portraitSizes, cols,
           title={editing ? '正在修改这个 agent 的外观（只改这一个）' : target ? '没选具体 agent 时，改的是全局外观' : '点它只修改这个 agent 的外观'}
           aria-label={'修改第' + (index + 1) + '格外观'}
           onClick={() => onEdit(editing ? undefined : id)}>
-          {editing ? '修改中' : target ? '默认' : '改它'}
+          {editing ? '修改中' : '点击此处修改'}
         </button> : index > 0 ? <button type="button" className="davf-cell-remove" style={{ pointerEvents: 'auto', opacity: 0.85 }}
           title="取消监视" aria-label={'取消第' + (index + 1) + '格监视'} onClick={() => onRemove(id)}>✕</button> : null}
       </div>

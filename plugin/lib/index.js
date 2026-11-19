@@ -1,4 +1,4 @@
-// grokbot/plugin/src/host/isolationStatic.ts
+// plugin/src/host/isolationStatic.ts
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
@@ -70,9 +70,9 @@ function registerIsolationStatic(ctx, options = {}) {
   }, "offscreen static loopback lifecycle");
 }
 
-// grokbot/plugin/src/host/index.ts
+// plugin/src/host/index.ts
 var KEY = "agentsBot";
-var STATE_VERSION = 2;
+var STATE_VERSION = 3;
 function shape(check, what) {
   return {
     parse(value) {
@@ -85,11 +85,11 @@ var isTime = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
 var isCount = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0;
 var isPlainObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var stateSchema = shape(
-  (v) => isPlainObject(v) && isPlainObject(v.calls) && isPlainObject(v.jobs) && isCount(v.bg) && typeof v.compacting === "boolean" && isTime(v.errorAt),
+  (v) => isPlainObject(v) && isPlainObject(v.calls) && isPlainObject(v.jobs) && isCount(v.bg) && typeof v.compacting === "boolean" && isTime(v.errorAt) && ["http", "provider", null].includes(v.errorKind),
   "state"
 );
 var viewSchema = shape(
-  (v) => isPlainObject(v) && (v.tool === null || typeof v.tool === "string") && isCount(v.tools) && isCount(v.bg) && typeof v.compacting === "boolean" && isTime(v.errorAt),
+  (v) => isPlainObject(v) && (v.tool === null || typeof v.tool === "string") && isCount(v.tools) && isCount(v.bg) && typeof v.compacting === "boolean" && isTime(v.errorAt) && ["http", "provider", null].includes(v.errorKind),
   "view"
 );
 function init() {
@@ -103,7 +103,8 @@ function init() {
     /** 是否正在压缩上下文。 */
     compacting: false,
     /** 最近一次最终模型请求失败的日志时刻（0 = 无待提示错误）。 */
-    errorAt: 0
+    errorAt: 0,
+    errorKind: null
   };
 }
 function isProviderTurnFailure(reason) {
@@ -179,7 +180,8 @@ function applyEvent(state, event) {
         calls: {},
         jobs,
         compacting: false,
-        errorAt: failed ? event.time : recovered ? 0 : state.errorAt
+        errorAt: failed ? event.time : recovered ? 0 : state.errorAt,
+        errorKind: failed ? Number.isInteger(event.data.reason.error.status) && event.data.reason.error.status >= 400 && event.data.reason.error.status <= 599 ? "http" : "provider" : recovered ? null : state.errorKind
       };
     }
     default:
@@ -202,7 +204,8 @@ function viewOf(state) {
     tools,
     bg: state.bg,
     compacting: state.compacting,
-    errorAt: state.errorAt
+    errorAt: state.errorAt,
+    errorKind: state.errorKind
   };
 }
 var agentsBotProjection = {

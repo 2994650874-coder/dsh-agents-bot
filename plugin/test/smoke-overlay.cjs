@@ -280,7 +280,7 @@ check('celebrate 有彩色烟花，而且比 waking 多（三连发）', () => {
  *
  * ── 判据来自对原版的实测，不是我的审美 ──────────────────────────────
  * `_work/probe-upstream-reaching.mjs` 把上游真身
- * （`refs/grok-icon-study/animation.html`）在无头浏览器里跑起来，把状态设成
+ * （`来源参考/grok-icon-study/animation.html`）在无头浏览器里跑起来，把状态设成
  * `waking`，逐帧量「粒子最远点 / 身体半径」：
  *
  *     上游 Re         = 114,27 px

@@ -46,6 +46,8 @@ import { MainOverlayG2 } from './MainOverlayG2'
 import { setSidebarNavigator } from './mainOverlayMode'
 import { SettingsPage } from './Settings'
 import { STYLE } from './style'
+import { bindSignalSessions } from './useLiveSignals'
+import { bindSystemErrorRemote } from './liveSignals'
 
 /**
  * tab 类型 id。
@@ -88,6 +90,8 @@ function installStyle(): void {
 
 export function apply(ctx: Context): void {
   installStyle()
+  ctx.inject(['sessions'], (scope: any) => bindSignalSessions(scope.sessions))
+  ctx.inject(['remote'], (scope: any) => bindSystemErrorRemote(scope.remote))
 
   // G2 frame slot stays registered; only explicit placement activates its Bot canvas.
   const disposeOverlay = ctx.slots.inject('shell.overlay', () =>

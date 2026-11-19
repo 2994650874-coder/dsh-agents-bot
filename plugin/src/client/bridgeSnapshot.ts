@@ -4,10 +4,20 @@
 import type { AgentRow } from './agents'
 import type { AvatarLook } from './look'
 import { ACTIVITY } from '../isolation/protocol.mjs'
+import { officialStateForActivity } from '../official/catalog'
 
 const OPAQUE = /^[a-f0-9]{32}$/
 
 type RotationItem = { state: string; plays: number }
+export interface AnimationLayerItem {
+  id: string; x: number; y: number; state: string
+  useActivity: boolean; dragging: boolean; follow: boolean; frozen: boolean
+}
+export interface DisplayUi {
+  fps: number; dwellMs: number; rotation: Record<string, RotationItem[]>; cols: number; rows: number
+  canvas?: string
+  layer?: { items: AnimationLayerItem[] }
+}
 
 export interface SnapshotInput {
   shownIds: readonly string[]
@@ -51,10 +61,11 @@ export function snapshotForChild(input: SnapshotInput) {
   if (safeRows.length !== projected.length) return null
   const tokenList = safeRows.map((row) => row.id)
   if (new Set(tokenList).size !== tokenList.length) return null
-  // Copy only the 13 known activities and the two visual fields per animation.
+  // Copy only the allowlisted activities and the two visual fields per animation.
   const safeRotation = Object.fromEntries(ACTIVITY.map((activity) => [
     activity,
-    rotation[activity]?.map((item) => ({ state: item.state, plays: item.plays }))
+    [{ state: officialStateForActivity(activity), plays: 1 }]
   ]))
-  return { rows: safeRows, ui: { fps, dwellMs, rotation: safeRotation, cols, rows } }
+  const ui: DisplayUi = { fps, dwellMs, rotation: safeRotation, cols, rows }
+  return { rows: safeRows, ui }
 }

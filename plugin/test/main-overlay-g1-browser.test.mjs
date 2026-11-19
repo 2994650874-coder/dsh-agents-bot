@@ -4,7 +4,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
-import { report } from '../../tools/shot-util.mjs'
+import { report } from '../../工程工具/shot-util.mjs'
 const root=resolve(fileURLToPath(new URL('../../',import.meta.url)))
 const require=createRequire(import.meta.url)
 const {build}=require('../../node_modules/esbuild')
@@ -26,14 +26,14 @@ body{margin:0;font:16px sans-serif;background:#f5f6f8}.chrome{height:40px;backgr
 <script>window.chromeDrags=0;document.querySelector('.chrome').addEventListener('pointerdown',()=>window.chromeDrags++)</script><script src="/app.js"></script></html>`
 const sizes=[[300,600],[537,437],[1280,800]]
 const pos=page=>page.locator('.davf-g1-entity').evaluate(el=>({x:+el.dataset.x,y:+el.dataset.y}))
-const shot=async(page,label,state)=>{const path=resolve(root,'preview',`main-overlay-g1-`+label+'-'+state+'.png');await page.screenshot({path});report(path)}
+const shot=async(page,label,state)=>{const path=resolve(root,'预览',`main-overlay-g1-`+label+'-'+state+'.png');await page.screenshot({path});report(path)}
 test('G1 inline hit area, drag semantics and three viewport evidence (offline Chromium)',async t=>{
  if(!existsSync(chrome)){t.skip('CentBrowser missing: '+chrome);return}
  const {chromium}=await import('../../node_modules/playwright-core/index.mjs')
  const js=(await build({stdin:{contents:harness,resolveDir:resolve(root,'plugin/src/client'),sourcefile:'main-overlay-g1-harness.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',target:'chrome120',jsx:'automatic'})).outputFiles[0].text
  let browser
  try{browser=await chromium.launch({executablePath:chrome,headless:true})}catch(error){t.skip('Chromium unavailable: '+error.message);return}
- mkdirSync(resolve(root,'preview'),{recursive:true})
+ mkdirSync(resolve(root,'预览'),{recursive:true})
  try{for(const [width,height] of sizes){
   const label=width+'x'+height
   await t.test(label,async()=>{

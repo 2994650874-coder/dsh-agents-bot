@@ -1,0 +1,20 @@
+{
+  "version": "1.0.1",
+  "source": "Grok Bot 1.0.1 dist/renderer/assets/preview-core.mjs",
+  "sourceSha256": "85a1c29f38ff52dba398d049c5e6f6d2c2e92a43c6e4153c42223617e75204ce",
+  "method": "Acorn dependency closure of named animation exports; esbuild ESM, browser chrome120; no app imports or top-level business statements",
+  "exports": {
+    "h_": "createCharacter",
+    "o_": "bodyId",
+    "c_": "appearance",
+    "eo": "createMotion",
+    "Zg": "renderSvgString",
+    "go": "createStateDriver",
+    "oo": "motionClips",
+    "sn": "characterStates",
+    "cn": "pickerBodies",
+    "lo": "stateRecipes"
+  },
+  "definitions": 776,
+  "adapterBridge": "createCharacter.holdFace exposes the existing motion.holdFace; no animation or scheduling changes"
+}

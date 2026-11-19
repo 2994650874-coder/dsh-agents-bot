@@ -25,7 +25,7 @@
  *
  * 引导页可能同时列出七八个入口，每个都开一个 rAF 循环去画呼吸动画是
  * 白花钱 —— 用户看的是「这卡片是什么」，不是看它动。冻结在睁眼那一帧
- * （`EYES_OPEN_AT`），得到一张确定的、看得清眼睛的静态图。
+ * （`0.9`），得到一张确定的、看得清眼睛的静态图。
  *
  * ── 为什么表情用 `attentif` 而不是默认的 `neutre` ──────────────────
  *
@@ -40,7 +40,6 @@
  * （=158/100）把身体放大到撑满，再靠 `overflow:hidden` 裁掉溢出的空白。
  */
 import { Bot } from './Bot'
-import { EYES_OPEN_AT } from '../bot/face'
 import { DEFAULT_LOOK } from './look'
 
 /** 引擎半视口 / 身体半径，见文件头注释。 */
@@ -82,7 +81,7 @@ export function GuideIcon({ size = 22, className }: { size?: number; className?:
             look={{ ...ICON_LOOK, size }}
             paper="transparent"
             ink="currentColor"
-            frozenAt={EYES_OPEN_AT}
+            frozenAt={0.9}
           />
         </span>
       </span>

@@ -41,13 +41,15 @@ test('parent display snapshot excludes raw IDs, titles, tool data and extraneous
   assert.ok(validateSnapshot({ ...result, v: 1, kind: 'SNAPSHOT', nonce: 'c'.repeat(32), epoch: 'd'.repeat(32), seq: 1, sentAt: 1000 }, 1000))
 })
 
-test('deleted humming alias is rejected by the cross-origin animation whitelist', async () => {
+test('official humming state is accepted and unknown states remain rejected', async () => {
   const { snapshotForChild } = await adapter()
   const valid = snapshotForChild(input())
   const envelope = { ...valid, v: 1, kind: 'SNAPSHOT', nonce: 'c'.repeat(32), epoch: 'd'.repeat(32), seq: 1, sentAt: 1000 }
   assert.ok(validateSnapshot(envelope, 1000))
   const obsolete = { ...envelope, ui: { ...envelope.ui, rotation: { ...envelope.ui.rotation, idle: [{ state: 'humming', plays: 1 }] } } }
-  assert.ok(!validateSnapshot(obsolete, 1000), 'no frame may request a non-existent state')
+  assert.ok(validateSnapshot(obsolete, 1000), 'official humming is a valid state')
+  const unknown = { ...envelope, ui: { ...envelope.ui, rotation: { ...envelope.ui.rotation, idle: [{ state: 'non-existent-state', plays: 1 }] } } }
+  assert.ok(!validateSnapshot(unknown, 1000), 'unknown states remain rejected')
 })
 
 test('per-cell editing target changes pose without leaking real session identity', async () => {

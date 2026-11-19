@@ -80,6 +80,8 @@ export function pickDisplayed(
 ): DwellState {
   // 不节流：与改造前完全一致
   if (!(dwellMs > 0)) return { shown: want, until: 0 }
+  // Urgent truth must never wait behind a cosmetic minimum display duration.
+  if (want === 'system_error' || want === 'warning' || want === 'error' || want === 'waiting') return { shown: want, until: now }
 
   // 首次：立刻显示，开始计时
   if (prev === undefined) return { shown: want, until: now + dwellMs }

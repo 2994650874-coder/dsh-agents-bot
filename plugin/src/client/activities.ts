@@ -17,12 +17,17 @@
  * 工具级信息（在跑什么工具、出错、压缩、后台任务）来自 Host 半侧的
  * `agentsBot` 投影单元 —— 见 `src/host/index.ts`。客户端不重放日志。
  */
-import type { StateId } from '../bot/states'
+import { OFFICIAL_STATES, officialStateForActivity } from '../official/catalog.ts'
 
 /** agent 当前在做什么。由 `deriveActivity` 从真实状态推导。 */
 export type Activity =
   | 'idle' // 空闲，等活
   | 'thinking' // 在想（模型在跑，还没吐工具）
+  | 'streaming' // 正文输出；与推理分开
+  | 'sending' // 结构化消息发送
+  | 'receiving' // 已提交的用户输入
+  | 'working' // 无更细分类的已知工具执行
+  | 'awaiting' // 工具等待结果；不是等待用户授权
   | 'reading' // 读文件
   | 'searching' // 检索
   | 'running' // 跑命令
@@ -31,6 +36,8 @@ export type Activity =
   | 'background' // 后台任务（结果已返回、任务仍在跑）
   | 'waiting' // 等用户确认 / 等输入
   | 'done' // 刚完成，还没被看过
+  | 'warning' // HTTP 4xx/5xx 警示
+  | 'system_error' // 无回合位置的实时系统错误
   | 'error' // 出错（含中断 / 配额 / harness 自身报错）
   | 'spawning' // 子代理刚被创建，还没起来
   | 'sleep' // 长时间没有活动
@@ -39,6 +46,11 @@ export type Activity =
 export const ACTIVITY_PRESENTATION: Record<Activity, { label: string; short?: string; color: string }> = {
   idle: { label: '空闲', color: '#8db6a0' },
   thinking: { label: '思考中', color: '#5aa9e6' },
+  streaming: { label: '输出中', color: '#5aa9e6' },
+  sending: { label: '发送中', color: '#5aa9e6' },
+  receiving: { label: '接收输入', short: '接收', color: '#5aa9e6' },
+  working: { label: '工作中', color: '#5aa9e6' },
+  awaiting: { label: '等待结果', short: '等待', color: '#5aa9e6' },
   reading: { label: '读文件', color: '#5aa9e6' },
   searching: { label: '检索中', color: '#5aa9e6' },
   running: { label: '跑命令', color: '#5aa9e6' },
@@ -47,6 +59,8 @@ export const ACTIVITY_PRESENTATION: Record<Activity, { label: string; short?: st
   background: { label: '后台任务', short: '后台', color: '#5aa9e6' },
   waiting: { label: '等待确认', short: '等待', color: '#f0b429' },
   done: { label: '刚完成', short: '完成', color: '#5aa9e6' },
+  system_error: { label: '系统错误', color: '#e0563f' },
+  warning: { label: '请求警示', short: '警示', color: '#f0b429' },
   error: { label: '出错', color: '#e0563f' },
   spawning: { label: '启动中', short: '启动', color: '#5aa9e6' },
   sleep: { label: '休眠', color: '#8db6a0' }
@@ -67,6 +81,7 @@ export function activityShortLabel(activity: Activity): string {
 export const ACTIVITY_ORDER: Activity[] = [
   'idle',
   'thinking',
+  'streaming', 'sending', 'receiving', 'working', 'awaiting',
   'reading',
   'searching',
   'running',
@@ -75,7 +90,7 @@ export const ACTIVITY_ORDER: Activity[] = [
   'background',
   'waiting',
   'done',
-  'error',
+  'error', 'warning', 'system_error',
   'spawning',
   'sleep'
 ]
@@ -92,7 +107,7 @@ export const ACTIVITY_ORDER: Activity[] = [
  * （`alert` 的感叹号 2 秒才回位，`orbit` 2.5 秒才收干净）。
  */
 export interface RotationItem {
-  state: StateId
+  state: string
   /** 播几遍。1 ~ 20。 */
   plays: number
 }
@@ -128,80 +143,11 @@ export const MAX_PLAYS = 20
  * 存盘里有 `rotation`，读盘走的是存档，所以他自己看到的画面一点不变。
  * 烧录只影响「全新安装的人」。
  */
-export const DEFAULT_ROTATION: Record<Activity, Rotation> = {
-  idle: [
-    { state: 'idle', plays: 1 },
-    { state: 'wink', plays: 1 }
-  ],
-  thinking: [
-    { state: 'burst', plays: 1 },
-    { state: 'wink', plays: 1 }
-  ],
-  reading: [
-    { state: 'receiving', plays: 1 },
-    { state: 'loading', plays: 1 }
-  ],
-  searching: [
-    { state: 'search', plays: 1 },
-    { state: 'wide', plays: 1 }
-  ],
-  running: [
-    { state: 'orbit', plays: 1 },
-    { state: 'radar', plays: 1 }
-  ],
-  /*
-   * `writing` → `alert`（2026-10-31）。三个状态换了名字：`alert` 现在叫
-   * 「写文件」，`exclaim` 叫「错误」，`play` 叫「环流」。活动映射跟着走，
-   * 否则面板上会出现「写文件 · 环流」——名字对了，动画是另一回事。
-   */
-  writing: [
-    { state: 'alert', plays: 1 },
-    { state: 'sending', plays: 1 }
-  ],
-  compacting: [
-    { state: 'thinking', plays: 1 },
-    { state: 'celebrate', plays: 1 }
-  ],
-  background: [
-    { state: 'uploading', plays: 1 },
-    { state: 'idle', plays: 1 }
-  ],
-  waiting: [
-    { state: 'notify', plays: 1 },
-    { state: 'exclaim', plays: 1 }
-  ],
-  done: [
-    { state: 'play', plays: 1 },
-    { state: 'wink', plays: 1 }
-  ],
-  error: [
-    { state: 'exclaim', plays: 1 },
-    { state: 'progress', plays: 1 }
-  ],
-  /*
-   * 启动中仍用「弹跳」(2026-10-30)：`egg` 被提升成了 FORME（见
-   * `bot/skins.ts`，`oeuf`），形状不能放进轮播。用户选 `bounce` 的理由
-   * 仍然成立 —— 一个点弹几下就说明「在起、还没站稳」。
-   */
-  spawning: [
-    { state: 'bounce', plays: 1 },
-    { state: 'idle', plays: 1 }
-  ],
-  sleep: [
-    { state: 'sleeping', plays: 1 },
-    { state: 'idle', plays: 1 }
-  ]
-}
+export const DEFAULT_ROTATION = Object.fromEntries(ACTIVITY_ORDER.map(a => [a, [{ state: officialStateForActivity(a), plays: 1 }]])) as Record<Activity, Rotation>
 
-/**
- * 每个活动的**主状态**（轮播的第一项）。
- *
- * 用于不需要轮播的地方：试片、格子角标、以及「配置读坏了」时的回落。
- * 直接从 `DEFAULT_ROTATION` 推，不另写一份 —— 两份表迟早不同步。
- */
-export const ACTIVITY_STATE: Record<Activity, StateId> = Object.fromEntries(
+export const ACTIVITY_STATE: Record<Activity, string> = Object.fromEntries(
   ACTIVITY_ORDER.map((a) => [a, DEFAULT_ROTATION[a][0]!.state])
-) as Record<Activity, StateId>
+) as Record<Activity, string>
 
 /**
  * 空闲多久算休眠。
@@ -215,7 +161,8 @@ export const SLEEP_OPTIONS: { id: number; label: string }[] = [
   { id: 15, label: '15 分钟' },
   { id: 30, label: '30 分钟' },
   { id: 60, label: '1 小时' },
-  { id: 120, label: '2 小时' }
+  { id: 120, label: '2 小时' },
+  { id: 0, label: '永不' }
 ]
 
 export const DEFAULT_SLEEP_MINUTES = 30
@@ -252,79 +199,20 @@ export function activityOfTool(tool: string): Activity {
       return 'spawning'
     case 'ask_user_question':
       return 'waiting'
+    case 'wait_agent':
+    case 'job_wait':
+      return 'awaiting'
+    case 'send_message':
+      return 'sending'
     default:
       // 其余工具（todo_write / present / job_* / mnemon_* ...）都算「在想」，
       // 它们不是文件或命令操作，画成思考中的三点最贴切。
-      return 'thinking'
+      return 'working'
   }
 }
 
-/**
- * 所有可选的动画（设置页的下拉列表）。
- *
- * 用 `SEQUENCE` 的顺序（即参考视频的播放顺序），这样列表本身有含义，
- * 不是字母序的杂烩。
- *
- * ── 2026-10-30：删掉两个、改名一个、新增十一个 ──────────────────────
- * 用户对旧列表的判决：
- *   · 旧的 `orbit`（三角+六条椭圆）「太丑了，一坨线在乱转」→ 移除，换成
- *     上游的五点环绕。根因是量出来的：旧椭圆全是 1.3~1.4 半径，等于六根
- *     刚性线条在转；上游的五个点是**圆盘**，半径和透明度随深度变化。
- *   · 旧的 `swirl`（漩涡）「太丑了」→ 移除。它原来是压缩上下文的动画，
- *     现在压缩上下文改用 `progress`（进度环），语义更准。
- *   · 旧的 `sleep` 其实是「上下弹的小点」，不是睡眠。用户指出后改名成
- *     `bounce`（弹跳），真正的睡眠用上游的 `sleeping` 补上。
- *
- * **`hexagon`（六边形）不在表里**：它在引擎里是一个独立状态，但没有任何活动
- * 映射到它，唯一能看到它的地方就是试片 —— 也就是一个只为试片存在的选项。
- * 已从试片移除。它和身形里的 `hexagone` 不是同一个东西：那一个是解析式生成的
- * 圆角六边形，这一个是从参考视频逐帧量出来的另一套轮廓，朝向差 30°。
- */
-export const ANIMATION_OPTIONS: { id: StateId; label: string }[] = [
-  { id: 'idle', label: '空闲' },
-  { id: 'thinking', label: '思考' },
-  { id: 'wink', label: '眨眼' },
-  { id: 'search', label: '检索' },
-  { id: 'wide', label: '等待' },
-  /*
-   * ── 2026-10-31：三个名字换了，画没动 ────────────────────────────────
-   * 用户原话：「（写文件）的名字改成环流，（出错）的名字改成（写文件），
-   * （惊叹）的名字改成（错误）」。
-   *
-   * 换的是**标签**，不是 id、不是美术。id 被量法表、老存盘、历史看板
-   * （`turn*.html` 内联的是当时的引擎）引用着，动 id 等于断掉那些档案。
-   *
-   *   play    → 环流    （一条线扫过身体，本来就不像「写文件」）
-   *   alert   → 写文件  （倾斜的「!」来回移动 + 抖动，像在落笔）
-   *   exclaim → 错误    （竖着的「!」，一动不动，是报错的样子）
-   *
-   * 配套改了 `DEFAULT_ROTATION`：`writing` 活动指向 alert，`error` 活动指向
-   * exclaim —— 否则面板上会出现「写文件 · 环流」这种字面冲突。
-   */
-  { id: 'alert', label: '写文件' },
-  { id: 'notify', label: '完成' },
-  { id: 'exclaim', label: '错误' },
-  { id: 'bounce', label: '弹跳' },
-  { id: 'play', label: '环流' },
-  { id: 'orbit', label: '环绕' },
-  { id: 'radar', label: '雷达' },
-  { id: 'progress', label: '进度' },
-  { id: 'celebrate', label: '庆祝' },
-  { id: 'loading', label: '加载' },
-  { id: 'waking', label: '苏醒' },
-  { id: 'sleeping', label: '睡眠' },
-  { id: 'sending', label: '发送' },
-  { id: 'receiving', label: '接收' },
-  { id: 'uploading', label: '上传' },
-  { id: 'burst', label: '爆发' },
-  { id: 'comet', label: '跑命令' }
-]
 
-/**
- * 试片用的状态列表 —— 与 `ANIMATION_OPTIONS` 同一份。
- *
- * 为什么不另写一份：试片的功能是「看一眼这个动画长什么样」，所以它
- * 必须能预览**设置页里能选到的每一个**。两份表分开维护，迟早出现
- * 「设置里能选、试片里看不到」的洞。
- */
-export const PREVIEW_STATES = ANIMATION_OPTIONS
+export const ANIMATION_OPTIONS: { id: string; label: string }[] = OFFICIAL_STATES
+export const PREVIEW_STATES = OFFICIAL_STATES
+
+

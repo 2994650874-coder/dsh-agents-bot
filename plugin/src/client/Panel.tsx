@@ -7,9 +7,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bot } from './Bot'
 import { ACTIVITY_LABEL, ACTIVITY_STATE, PREVIEW_STATES, type Activity } from './activities'
-import { COLOR_OPTIONS, SHAPE_OPTIONS, EXPRESSION_OPTIONS, COLORS, EXPRESSIONS, type AvatarLook } from './look'
+import { COLOR_OPTIONS, SHAPE_OPTIONS, EXPRESSION_OPTIONS, inkOf, type AvatarLook } from './look'
 import type { AgentRow } from './agents'
-import type { StateId } from '../bot/states'
+type StateId = string // Persisted legacy IDs are resolved by the official catalog.
 
 /** 活动 → 卡片左边那条状态色。与头像状态同源，避免两处各写一份。 */
 const ACTIVITY_COLOR: Record<Activity, string> = {
@@ -119,7 +119,7 @@ function AgentCard({ agent, look, previewState }: { agent: AgentRow; look: Avata
     <div className="dav-card" data-activity={agent.activity}>
       <div className="dav-card-bar" style={{ background: color }} />
       <div className="dav-card-bot">
-        <Bot state={state} look={{ ...look, size: 92 }} paper="transparent" />
+        <Bot state={state} activity={previewState?undefined:agent.activity} instanceKey={agent.id} look={{ ...look, size: 92 }} paper="transparent" />
       </div>
       <div className="dav-card-meta">
         <div className="dav-card-name" title={agent.name}>
@@ -187,7 +187,7 @@ function Customizer({
               className={`dav-color${look.color === id ? ' is-on' : ''}`}
               onClick={() => onLook({ ...look, color: id })}
               title={label}
-              style={{ background: COLORS.find((c) => c.id === id)?.hex ?? '#000' }}
+              style={{ background: inkOf(id) }}
             />
           ))}
         </div>
@@ -234,4 +234,4 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   )
 }
 
-export { EXPRESSIONS }
+

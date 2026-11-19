@@ -1,6 +1,8 @@
 /** G2 frame Bot: explicit placement, local geometry, no session snapshot (G3). */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Bot } from './Bot'
+import { MainAnimationLayer } from './MainAnimationLayer'
+import { useLiveSignals } from './useLiveSignals'
+import { activeSessionOf } from './agents'
 import { useUi } from './store'
 import { deriveOverlaySessionData, type OverlaySessionData } from './overlaySessionData'
 import { MainBotMeta, MessageBotMeta } from './OverlayBotMeta'
@@ -103,10 +105,12 @@ function LiveOverlayBot({ origin, returnError, useSessions, useSessionStatus, us
   const archived = useWorkspaces(s => (s as { archivedSessionIds?: string[] } | undefined)?.archivedSessionIds) as string[] | undefined
   const picked = useUi('picked')
   const sleepMinutes = useUi('sleepMinutes')
+  const liveId = activeSessionOf(list)
+  const livePhases = useLiveSignals(liveId ? [liveId] : [])
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 5000); return () => window.clearInterval(timer) }, [])
-  const data = useMemo(() => deriveOverlaySessionData(list, status, picked, archived, now, sleepMinutes),
-    [list, status, picked, archived, now, sleepMinutes])
+  const data = useMemo(() => deriveOverlaySessionData(list, status, picked, archived, now, sleepMinutes, livePhases),
+    [list, status, picked, archived, now, sleepMinutes, livePhases])
   return <ActiveBot origin={origin} returnError={returnError} data={data} />
 }
 function ActiveBot({ origin, returnError, data }: { origin: Point | null; returnError?: string; data: OverlaySessionData | null }) {
@@ -118,6 +122,7 @@ function ActiveBot({ origin, returnError, data }: { origin: Point | null; return
   const [position, setPosition] = useState<Point>(() => clampOverlay(storedPosition() ?? origin ?? { x: window.innerWidth - 152, y: 96 }, size))
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const drag = useRef<{ id: number; start: Point; origin: Point; moved: boolean } | null>(null)
+  const [dragging, setDragging] = useState(false)
   const dragInputs = useRef<Bounds[] | null>(null)
   const clampMain = useCallback((p: Point) => {
     const next = clampOverlay(p, size)
@@ -170,9 +175,9 @@ function ActiveBot({ origin, returnError, data }: { origin: Point | null; return
   const smallMetaLeft = messageMetaLeftOf(position, small, size, smallSize, smallMetaWidth)
   const smallMetaTop = (isLateral(position, small, size, smallSize) ? position.y + size : small.y + smallSize) + 3
   return <div className="davf-g1-shell" data-testid="main-overlay-g2">
+    <MainAnimationLayer primary={{ ...position, look: { ...look, size } }} secondary={{ x: small.x + smallVisualShift.x, y: small.y + smallVisualShift.y, look: { ...messageLook, size: smallSize } }}
+      sessionKey={data?.activeId ?? 'primary'} activity={activity} dragging={dragging} notifying={!!data?.pending.length} fps={fps} reduced={reduceMotion} />
     <div className="davf-g1-entity" style={{ left: position.x, top: position.y, width: size, height: size, ['--davf-main-size' as string]: `${size}px` }} data-x={position.x} data-y={position.y}>
-      <Bot state={mainState} rotation={mainRotation} look={{ ...look, size }} fps={fps}
-        frameGroup="main-overlay" frozenAt={reduceMotion ? 1.1 : undefined} follow={!reduceMotion} />
       <button type="button" className="davf-g1-hit" aria-label="主 Bot，拖动或用方向键移动，Esc 退出焦点"
         data-testid="main-overlay-g2-hit"
         onKeyDown={e => {
@@ -192,29 +197,27 @@ function ActiveBot({ origin, returnError, data }: { origin: Point | null; return
           const d = drag.current
           if (!d || d.id !== e.pointerId) return
           const dx = e.clientX - d.start.x, dy = e.clientY - d.start.y
-          if (Math.hypot(dx, dy) > 4) d.moved = true
+          if (Math.hypot(dx, dy) > 4) { d.moved = true; setDragging(true) }
           setPosition(clampMain({ x: d.origin.x + dx, y: d.origin.y + dy }))
         }}
         onPointerUp={e => {
           const d = drag.current
           if (!d || d.id !== e.pointerId) return
           drag.current = null
+          setDragging(false)
           dragInputs.current = null
           setPosition(p => ({ ...p })) // refresh input collision layout after the gesture
           if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
           if (d.moved) savePosition(clampMain({ x: d.origin.x + e.clientX - d.start.x, y: d.origin.y + e.clientY - d.start.y }))
         }}
-        onPointerCancel={() => { drag.current = null; dragInputs.current = null; setPosition(p => ({ ...p })) }}
+        onPointerCancel={() => { drag.current = null; dragInputs.current = null; setDragging(false); setPosition(p => ({ ...p })) }}
+        onLostPointerCapture={() => { drag.current = null; dragInputs.current = null; setDragging(false) }}
       />
       
       {returnError ? <span className="davf-g2-error" role="status">{returnError}</span> : null}
     </div>
     <div data-testid="main-overlay-g2-small" aria-hidden="true" style={{ position: 'absolute', left: small.x, top: small.y, width: smallSize, height: smallSize, pointerEvents: 'none' }}>
-      <div style={{ transform: `translate(${smallVisualShift.x}px, ${smallVisualShift.y}px)` }}>
-        <Bot state={messageRotation?.[0]?.state ?? ACTIVITY_STATE.idle} rotation={messageRotation}
-          look={{ ...messageLook, size: smallSize }} fps={fps} frameGroup="main-overlay"
-          frozenAt={reduceMotion ? 1.1 : undefined} follow={!reduceMotion} />
-      </div>
+
     </div>
     {data?.ready ? <div style={{ position: 'absolute', left: Math.max(0, Math.min(position.x + (size - mainMetaWidth) / 2, window.innerWidth - mainMetaWidth)),
       top: position.y + size + 3, width: mainMetaWidth, pointerEvents: 'none' }}><MainBotMeta data={data} /></div> : null}

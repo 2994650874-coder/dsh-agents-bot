@@ -38,7 +38,7 @@ const rows={
 }
 const list=()=>({phase:'ready',ids:['a','b','c','d','fork'],byId:structuredClone(rows),projectionsBySession:{}})
 const waits=()=>[['b',{pendingInteraction:{kind:'approval'}}],['c',{pendingInteraction:{kind:'approval'}}],['d',{pendingInteraction:{kind:'approval'}}]]
-const shot=async(page,name)=>{const path=resolve(root,'preview','main-overlay-g3-7-shared-ball-preview-'+name+'.png');await page.screenshot({path});console.log('screenshot',path)}
+const shot=async(page,name)=>{const path=resolve(root,'预览','main-overlay-g3-7-shared-ball-preview-'+name+'.png');await page.screenshot({path});console.log('screenshot',path)}
 const pending=page=>page.locator('[data-testid=overlay-message-pending] [data-session]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-session')))
 const rect=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})
 const within=(r,w,h)=>r.x>=-.1&&r.y>=-.1&&r.x+r.width<=w+.1&&r.y+r.height<=h+.1
@@ -86,7 +86,7 @@ test('G3 floating twin Bot reads root hooks and renders parent-only labels',asyn
  const js=(await build({stdin:{contents:harness,resolveDir:resolve(root,'plugin/src/client'),sourcefile:'main-overlay-g3-harness.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',target:'chrome120',jsx:'automatic'})).outputFiles[0].text
  let browser
  try{browser=await chromium.launch({executablePath:chrome,headless:true})}catch(error){t.skip('Chromium unavailable: '+error.message);return}
- mkdirSync(resolve(root,'preview'),{recursive:true})
+ mkdirSync(resolve(root,'预览'),{recursive:true})
  const pageFor=async(width,height,motion='reduce',observePointer=false)=>{
   const context=await browser.newContext({viewport:{width,height},reducedMotion:motion})
   const page=await context.newPage()

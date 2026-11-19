@@ -1,12 +1,14 @@
+import { OFFICIAL_SHAPES, OFFICIAL_EXPRESSIONS, OFFICIAL_COLORS, officialInk, resolveOfficialShape, resolveOfficialExpression, resolveOfficialColor } from '../official/catalog'
 /**
+ * 兼容说明：旧法语 ID/中文名词表仅用于已存配置迁移，不含旧几何或动画配方。
+ * 当前可选项与渲染只使用 official/catalog 与官方引擎。
+ * 下列涉及旧 bot/skins 或网页导入的注释属于来源标记，不是当前实现指引。
  * 头像外观设置：形状 / 配色 / 表情。
  *
  * 这些值只影响 `baseBody` / `baseFace` 状态（idle、wink、wide、notify），
  * 其余状态里轮廓本身就是动画，不能被用户覆盖 —— 这条是引擎的硬约束，见
  * `src/bot/skins.ts` 与 docs/architecture.md。
  */
-import { COLOR_BY_ID, COLORS, DEFAULT_COLOR, DEFAULT_SHAPE, SHAPE_BY_ID } from '../bot/skins'
-import { DEFAULT_EXPRESSION, EXPRESSIONS } from '../bot/expressions'
 
 export interface AvatarLook {
   shape: string
@@ -17,9 +19,9 @@ export interface AvatarLook {
 }
 
 export const DEFAULT_LOOK: AvatarLook = {
-  shape: DEFAULT_SHAPE,
-  color: DEFAULT_COLOR,
-  expression: DEFAULT_EXPRESSION,
+  shape: 'blob',
+  color: 'black',
+  expression: 'neutral',
   size: 96
 }
 
@@ -222,14 +224,14 @@ const EXPRESSION_PRESET_ORDER = EXPRESSION_ORDER
  * 本文件不再是「算出来的默认」，而是「一份抄写」。要改默认就直接改这张表。
  */
 export const PRESET_DEFAULT: PresetSlot[] = [
-  { shape: 'squircle', color: 'brun', expression: 'confus' },
-  { shape: 'hexagone', color: 'rouge', expression: 'curieux' },
-  { shape: 'nuage', color: 'orange', expression: 'attentif' },
-  { shape: 'cylindre', color: 'ambre', expression: 'timide' },
-  { shape: 'arche', color: 'vert', expression: 'somnolent' },
-  { shape: 'dome', color: 'turquoise', expression: 'blase' },
-  { shape: 'goutte', color: 'bleu', expression: 'effraye' },
-  { shape: 'oeuf', color: 'violet', expression: 'surpris' }
+  { shape: 'squircle', color: 'brown', expression: 'confused' },
+  { shape: 'hex', color: 'red', expression: 'inspecting' },
+  { shape: 'cloud', color: 'orange', expression: 'inspecting' },
+  { shape: 'cylinder', color: 'yellow', expression: 'calm' },
+  { shape: 'arch', color: 'green', expression: 'sleepy' },
+  { shape: 'dome', color: 'cyan', expression: 'sleepy' },
+  { shape: 'teardrop', color: 'blue', expression: 'surprised' },
+  { shape: 'egg', color: 'violet', expression: 'surprised' }
 ]
 
 /**
@@ -250,10 +252,10 @@ function ordered(labels: Record<string, string>, order: string[]): Record<string
   return out
 }
 
-export const SHAPE_OPTIONS = ordered(SHAPE_LABEL, SHAPE_ORDER)
+export const SHAPE_OPTIONS = Object.fromEntries(OFFICIAL_SHAPES.map(x => [x.id, x.label]))
 /* 配色也走 `ordered`：与右栏配色选择器同一顺序，且将来加色不会静默消失。 */
-export const COLOR_OPTIONS = ordered(COLOR_LABEL, COLOR_ORDER)
-export const EXPRESSION_OPTIONS = ordered(EXPR_LABEL, EXPRESSION_ORDER)
+export const COLOR_OPTIONS = Object.fromEntries(OFFICIAL_COLORS.map(x => [x.id, x.label]))
+export const EXPRESSION_OPTIONS = Object.fromEntries(OFFICIAL_EXPRESSIONS.map(x => [x.id, x.label]))
 
 /** 图案 id 的显示顺序（= 下拉框与面板的顺序）。 */
 export const SHAPE_IDS: string[] = Object.keys(SHAPE_OPTIONS)
@@ -306,9 +308,9 @@ export function presetLookAt(
      不要让 `undefined` 漏进 `Bot`（会渲染成没有墨色的一团）。 */
   return {
     ...base,
-    shape: slot.shape,
-    color: slot.color ?? base.color,
-    expression: slot.expression
+    shape: resolveOfficialShape(slot.shape),
+    color: resolveOfficialColor(slot.color ?? base.color),
+    expression: resolveOfficialExpression(slot.expression)
   }
 }
 
@@ -329,7 +331,7 @@ export function presetLookAt(
  * 尽量接近升级前。颜色写坏了（存在但不在表里）同样补默认色，不丢行。
  */
 export function sanitizePreset(raw: unknown): PresetSlot[] {
-  if (!Array.isArray(raw)) return PRESET_DEFAULT.map((r) => ({ ...r }))
+  if (!Array.isArray(raw)) return PRESET_DEFAULT.map((r) => ({ ...r, shape: resolveOfficialShape(r.shape), expression: resolveOfficialExpression(r.expression) }))
   const out: PresetSlot[] = []
   for (const row of raw) {
     if (!row || typeof row !== 'object') continue
@@ -338,14 +340,14 @@ export function sanitizePreset(raw: unknown): PresetSlot[] {
       color?: unknown
       expression?: unknown
     }
-    if (typeof shape !== 'string' || !(shape in SHAPE_LABEL)) continue
-    if (typeof expression !== 'string' || !(expression in EXPR_LABEL)) continue
+    if (typeof shape !== 'string' || (!(shape in SHAPE_LABEL) && !OFFICIAL_SHAPES.some(x => x.id === shape))) continue
+    if (typeof expression !== 'string' || (!(expression in EXPR_LABEL) && !OFFICIAL_EXPRESSIONS.some(x => x.id === expression))) continue
     const fallbackColor = PRESET_DEFAULT[out.length]?.color ?? DEFAULT_LOOK.color
-    const safeColor = typeof color === 'string' && color in COLOR_LABEL ? color : fallbackColor
-    out.push({ shape, color: safeColor, expression })
+    const safeColor = typeof color === 'string' && (color in COLOR_LABEL || OFFICIAL_COLORS.some(x => x.id === color)) ? color : fallbackColor
+    out.push({ shape: resolveOfficialShape(shape), color: resolveOfficialColor(safeColor), expression: resolveOfficialExpression(expression) })
     if (out.length >= PRESET_MAX) break
   }
-  return out.length ? out : PRESET_DEFAULT.map((r) => ({ ...r }))
+  return out.length ? out : PRESET_DEFAULT.map((r) => ({ ...r, shape: resolveOfficialShape(r.shape), expression: resolveOfficialExpression(r.expression) }))
 }
 
 /** 顺位里有没有这个图案（右栏的选项用来标「不参与顺位，只能手动选」）。 */
@@ -355,16 +357,7 @@ export function inShapePreset(id: string, slots: PresetSlot[] = PRESET_DEFAULT):
 
 export { EXPRESSION_PRESET_ORDER }
 
-export function shapeRadiiOf(shape: string): number[] | null {
-  return SHAPE_BY_ID.get(shape)?.radii ?? null
-}
-
 export function inkOf(color: string): string {
-  return COLOR_BY_ID.get(color)?.hex ?? '#0a0a0c'
+  return officialInk(color)
 }
 
-export function expressionOf(id: string) {
-  return EXPRESSIONS.find((e) => e.id === id) ?? null
-}
-
-export { COLORS, EXPRESSIONS }

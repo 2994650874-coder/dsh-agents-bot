@@ -43,11 +43,13 @@ export interface IsolatedGridProps {
 /** A validated snapshot ACK, not READY alone, opens the independent canvas. */
 export function IsolatedGrid({ snapshot, containerRef, controls, onUnavailable, onConnected }: IsolatedGridProps) {
   const frame = useRef<HTMLIFrameElement | null>(null)
+  const overlay = !!snapshot.ui.layer
   const latest = useRef(snapshot)
   const bridgeRef = useRef<InstanceType<typeof ParentBridge> | null>(null)
   const [ready, setReady] = useState(false)
   latest.current = snapshot
   const sampleCanvas = () => {
+    if (overlay) return '#000000'
     const root = frame.current?.parentElement
     const canvas = canvasColorBehind(root ?? null)
     root?.style.setProperty('--davf-isolated-canvas', canvas)
@@ -146,6 +148,19 @@ export function IsolatedGrid({ snapshot, containerRef, controls, onUnavailable, 
         }
       } catch { fail('隔离通信失败') }
     }
+    // The transparent iframe never receives input. Relay only bounded coordinates,
+    // at most 30 times/second while moving, through the authenticated channel.
+    let pointerTimer: ReturnType<typeof setTimeout> | undefined
+    let pointer: { x: number; y: number } | undefined
+    const onPointer = (event: PointerEvent) => {
+      if (!latest.current.ui.layer) return
+      pointer = { x: event.clientX, y: event.clientY }
+      if (pointerTimer) return
+      pointerTimer = setTimeout(() => {
+        pointerTimer = undefined
+        if (pointer && owned && !unavailable) bridgeRef.current?.publishPointer(pointer.x, pointer.y)
+      }, 34)
+    }
     const onError = () => fail('隔离资源加载失败', true)
     const onResume = () => {
       if (!live || unavailable || !awake()) return
@@ -157,6 +172,7 @@ export function IsolatedGrid({ snapshot, containerRef, controls, onUnavailable, 
     window.addEventListener('focus', onResume)
     window.addEventListener('pageshow', onResume)
     document.addEventListener('visibilitychange', onResume)
+    if (overlay) window.addEventListener('pointermove', onPointer, { passive: true })
     target.addEventListener('load', onLoad)
     target.addEventListener('error', onError)
     target.src = CHILD_ORIGIN + '/'
@@ -166,6 +182,8 @@ export function IsolatedGrid({ snapshot, containerRef, controls, onUnavailable, 
       clearInterval(heartbeat)
       clearTimeout(handshakeTimeout)
       clearTimeout(staleAckTimeout)
+      clearTimeout(pointerTimer)
+      window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('message', onMessage)
       window.removeEventListener('focus', onResume)
       window.removeEventListener('pageshow', onResume)
@@ -174,11 +192,11 @@ export function IsolatedGrid({ snapshot, containerRef, controls, onUnavailable, 
       target.removeEventListener('error', onError)
       bridgeRef.current = null
     }
-  }, [onUnavailable, onConnected])
+  }, [onUnavailable, onConnected, overlay])
 
-  return <div ref={containerRef} style={{ position: 'relative', flex: 1, minHeight: 0, width: '100%' }}>
-    <iframe ref={frame} title="隔离活动 AI" sandbox="allow-scripts allow-same-origin" style={{ display: ready ? 'block' : 'none', width: '100%', height: '100%', border: 0 }} />
+  return <div ref={containerRef} style={{ position: overlay ? 'absolute' : 'relative', ...(overlay ? { inset: 0, pointerEvents: 'none' as const } : {}), flex: 1, minHeight: 0, width: '100%' }}>
+    <iframe ref={frame} title={overlay ? '隔离主窗口动画' : '隔离活动 AI'} aria-hidden={overlay || undefined} sandbox="allow-scripts allow-same-origin" style={{ display: ready ? 'block' : 'none', width: '100%', height: '100%', border: 0, ...(overlay ? { pointerEvents: 'none' as const, background: 'transparent' } : {}) }} />
     {ready ? controls : null}
-    {!ready && snapshot.rows[0] ? <StartupPlaceholder look={snapshot.rows[0].look} /> : null}
+    {!ready && !overlay && snapshot.rows[0] ? <StartupPlaceholder look={snapshot.rows[0].look} /> : null}
   </div>
 }

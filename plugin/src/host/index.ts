@@ -50,9 +50,10 @@ const KEY = 'agentsBot'
  * 语义版本。字段或折叠规则一变就要 +1。
  *
  * 1 —— 初版：任何工具、请求、压缩或回合失败都写 errorAt。
+ * 3 —— 保留结构化 HTTP 错误类别，供警示与其他失败分流。
  * 2 —— errorAt 只记最终回合里的结构化模型请求失败，排除工作流内部错误。
  */
-const STATE_VERSION = 2
+const STATE_VERSION = 3
 
 /**
  * 一个能 `parse()` 的最小校验器。
@@ -83,7 +84,7 @@ const stateSchema = shape(
     isPlainObject(v.jobs) &&
     isCount(v.bg) &&
     typeof v.compacting === 'boolean' &&
-    isTime(v.errorAt),
+    isTime(v.errorAt) && ['http', 'provider', null].includes(v.errorKind),
   'state'
 )
 
@@ -94,7 +95,7 @@ const viewSchema = shape(
     isCount(v.tools) &&
     isCount(v.bg) &&
     typeof v.compacting === 'boolean' &&
-    isTime(v.errorAt),
+    isTime(v.errorAt) && ['http', 'provider', null].includes(v.errorKind),
   'view'
 )
 
@@ -115,7 +116,8 @@ function init() {
     /** 是否正在压缩上下文。 */
     compacting: false,
     /** 最近一次最终模型请求失败的日志时刻（0 = 无待提示错误）。 */
-    errorAt: 0
+    errorAt: 0,
+    errorKind: null
   }
 }
 /**
@@ -223,7 +225,8 @@ function applyEvent(state, event) {
         calls: {},
         jobs,
         compacting: false,
-        errorAt: failed ? event.time : recovered ? 0 : state.errorAt
+        errorAt: failed ? event.time : recovered ? 0 : state.errorAt,
+        errorKind: failed ? (Number.isInteger(event.data.reason.error.status) && event.data.reason.error.status >= 400 && event.data.reason.error.status <= 599 ? 'http' : 'provider') : recovered ? null : state.errorKind
       }
     }
 
@@ -258,7 +261,8 @@ function viewOf(state) {
     tools,
     bg: state.bg,
     compacting: state.compacting,
-    errorAt: state.errorAt
+    errorAt: state.errorAt,
+    errorKind: state.errorKind
   }
 }
 

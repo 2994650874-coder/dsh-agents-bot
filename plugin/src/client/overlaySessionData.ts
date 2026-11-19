@@ -20,7 +20,7 @@ const EMPTY: OverlaySessionData = { ready: false, otherCount: 0, otherChildCount
 /** Match the sidebar monitor queue, but fail closed before a complete Host list arrives. */
 export function deriveOverlaySessionData(
   list: Sessions, statuses: Statuses, picked: readonly string[], archivedIds: readonly string[] | undefined,
-  now: number, sleepMinutes: number
+  now: number, sleepMinutes: number, livePhases?: Parameters<typeof deriveAgents>[4]
 ): OverlaySessionData {
   if (!list || list.phase !== 'ready' || !Array.isArray(list.ids) || !list.byId || !statuses || typeof statuses.get !== 'function') return EMPTY
   const activeId = activeSessionOf(list)
@@ -28,7 +28,7 @@ export function deriveOverlaySessionData(
   const unavailable = unavailableSessionIds(list, activeId, monitoredList(undefined, [...picked]), archivedIds)
   const shown = monitoredList(activeId, [...picked], unavailable)
   const others = shown.filter(id => id !== activeId && !!list.byId[id] && !unavailable.has(id))
-  const agents = deriveAgents(list, statuses, now, sleepMinutes)
+  const agents = deriveAgents(list, statuses, now, sleepMinutes, livePhases)
   const byId = new Map(agents.map(a => [a.id, a]))
   const row = byId.get(activeId)
   const pending = others.filter(id => !!statuses?.get(id)?.pendingInteraction)

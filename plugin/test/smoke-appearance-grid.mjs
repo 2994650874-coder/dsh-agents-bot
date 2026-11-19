@@ -16,7 +16,7 @@ try {
     // Each context is an independent, ephemeral browser profile: no personal CentBrowser data.
     const context = await browser.newContext({ viewport: { width: Math.max(width + 40, 720), height: 950 } })
     const page = await context.newPage()
-    await page.goto(pathToFileURL(resolve(root, 'preview/panel.html')).href + '?w=' + width + '&h=900')
+    await page.goto(pathToFileURL(resolve(root, '预览/panel.html')).href + '?w=' + width + '&h=900')
     await page.getByRole('button', { name: '外观', exact: true }).click()
     await page.locator('.davf-shapes .davf-shape').first().waitFor()
     const m = await page.evaluate(() => {
@@ -58,7 +58,7 @@ try {
   }
   const context = await browser.newContext({ viewport: {width: 1100,height: 900} })
   const page = await context.newPage()
-  await page.goto(pathToFileURL(resolve(root, 'preview/settings.html')).href + '?w=850')
+  await page.goto(pathToFileURL(resolve(root, '预览/settings.html')).href + '?w=850')
   const text = await page.locator('body').innerText()
   const titles = await page.locator('.davs-group').evaluateAll((groups) => groups.map((g) => g.dataset.group))
   console.log('settings preview group titles: ' + JSON.stringify(titles))

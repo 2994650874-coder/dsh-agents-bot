@@ -27,6 +27,7 @@
  * 需要的东西，已随浮窗一起封存到 `archive/float-window/`。别再往这里加回来。
  */
 import { useSyncExternalStore } from 'react'
+import { resolveOfficialShape, resolveOfficialColor, resolveOfficialExpression } from '../official/catalog'
 import { addMonitorQueue, clearMonitorQueue, removeMonitorQueue, seedMonitorQueue, visitMonitorQueue, type QueueState } from './monitorQueue'
 import {
   COLOR_OPTIONS,
@@ -40,7 +41,7 @@ import {
   type AvatarLook,
   type PresetSlot
 } from './look'
-import type { StateId } from '../bot/states'
+type StateId = string // Persisted legacy IDs are resolved by the official catalog.
 import {
   ACTIVITY_ORDER,
   ANIMATION_OPTIONS,
@@ -407,9 +408,9 @@ function readPreset(raw: unknown, legacy: unknown): PresetSlot[] {
 function readLook(raw: unknown): AvatarLook {
   const v = (raw ?? {}) as Record<string, unknown>
   return {
-    shape: typeof v.shape === 'string' ? v.shape : DEFAULT_LOOK.shape,
-    color: typeof v.color === 'string' ? v.color : DEFAULT_LOOK.color,
-    expression: typeof v.expression === 'string' ? v.expression : DEFAULT_LOOK.expression,
+    shape: resolveOfficialShape(typeof v.shape === 'string' ? v.shape : DEFAULT_LOOK.shape),
+    color: resolveOfficialColor(typeof v.color === 'string' ? v.color : DEFAULT_LOOK.color),
+    expression: resolveOfficialExpression(typeof v.expression === 'string' ? v.expression : DEFAULT_LOOK.expression),
     size: num(v.size, DEFAULT_LOOK.size)
   }
 }

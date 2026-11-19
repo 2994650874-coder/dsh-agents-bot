@@ -16,17 +16,17 @@
  *
  * ── 为什么在真浏览器里测 ────────────────────────────────────────────
  * 这几条都是**布局事实**，在 jsdom 里算不出来（没有排版）。所以用真
- * chromium 打开 preview/panel.html?settings=1 的假外壳，挂真 SettingsPage。
+ * chromium 打开 预览/panel.html?settings=1 的假外壳，挂真 SettingsPage。
  *
  * 用法：node plugin/test/smoke-settings-layout.mjs
- * 依赖：先跑 `node tools/build-panel.mjs` 生成 preview/panel.html。
+ * 依赖：先跑 `node 工程工具/build-panel.mjs` 生成 预览/panel.html。
  */
 import { chromium } from 'playwright-core'
 import { resolveBrowserExecutable } from './browser-executable.mjs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { existsSync } from 'node:fs'
 
-const SRC = fileURLToPath(new URL('../../preview/panel.html', import.meta.url))
+const SRC = fileURLToPath(new URL('../../预览/panel.html', import.meta.url))
 const CHROME = resolveBrowserExecutable(chromium)
 
 let pass = 0
@@ -47,7 +47,7 @@ function assert(cond, msg) {
 }
 
 if (!existsSync(SRC)) {
-  console.log('先跑 node tools/build-panel.mjs 生成 preview/panel.html')
+  console.log('先跑 node 工程工具/build-panel.mjs 生成 预览/panel.html')
   process.exit(1)
 }
 

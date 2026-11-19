@@ -1,6 +1,6 @@
 node_modules/
 .test-build/
-preview/*.js
-preview/*.png
+备份/
 *.log
-.DS_Store
+*.tmp
+核验记录/**/*.png

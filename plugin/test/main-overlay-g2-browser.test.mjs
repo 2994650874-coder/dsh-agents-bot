@@ -4,7 +4,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
-import { report } from '../../tools/shot-util.mjs'
+import { report } from '../../工程工具/shot-util.mjs'
 
 const root=resolve(fileURLToPath(new URL('../../',import.meta.url)))
 const require=createRequire(import.meta.url)
@@ -27,7 +27,7 @@ const harness=[
 const html=`<!doctype html><html lang="zh"><meta charset="utf-8"><style>body{margin:0;font:16px sans-serif;background:#f5f6f8}#sidebar{position:absolute;right:0;top:40px;width:170px;min-height:160px;background:#d9e3f2}#chat{height:100vh;overflow:auto;padding:20px;box-sizing:border-box}#content{height:1500px}#chat input{display:block;margin-top:24px}</style><div id="chat"><div id="content"><p>聊天区可点击/选字/滚动</p><input id="input" aria-label="聊天输入" placeholder="聊天输入"><button id="other">其它页签</button></div></div><div id="mount"></div><script src="/app.js"></script></html>`
 const sizes=[[300,600],[537,437],[1280,800]]
 const pos=page=>page.locator('.davf-g1-entity').evaluate(el=>({x:+el.dataset.x,y:+el.dataset.y}))
-const shot=async(page,label,state)=>{const path=resolve(root,'preview','main-overlay-shared-ball-preview-'+label+'-'+state+'.png');await page.screenshot({path});report(path)}
+const shot=async(page,label,state)=>{const path=resolve(root,'预览','main-overlay-shared-ball-preview-'+label+'-'+state+'.png');await page.screenshot({path});report(path)}
 const geometry=page=>page.evaluate(()=>{
  const main=document.querySelector('.davf-g1-entity').getBoundingClientRect()
  const small=document.querySelector('[data-testid=main-overlay-g2-small]').getBoundingClientRect()
@@ -47,7 +47,7 @@ test('G2 explicit switch, persistence, keyboard and three viewports (offline Chr
  const js=(await build({stdin:{contents:harness,resolveDir:resolve(root,'plugin/src/client'),sourcefile:'main-overlay-g2-harness.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',target:'chrome120',jsx:'automatic'})).outputFiles[0].text
  let browser
  try{browser=await chromium.launch({executablePath:chrome,headless:true})}catch(error){t.skip('Chromium unavailable: '+error.message);return}
- mkdirSync(resolve(root,'preview'),{recursive:true})
+ mkdirSync(resolve(root,'预览'),{recursive:true})
  try{for(const [width,height] of sizes){
   await t.test(width+'x'+height,async()=>{
    const label=width+'x'+height

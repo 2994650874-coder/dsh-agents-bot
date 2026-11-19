@@ -6,6 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {execFileSync} from 'node:child_process'
 import {ACTIVITY,ANIMATION,ParentBridge,ChildBridge,createOpaqueIds,displayRows,validateSnapshot} from '../src/isolation/protocol.mjs'
 import {ACTIVITY_ORDER,DEFAULT_ROTATION} from '../src/client/activities.ts'
+import {OFFICIAL_STATES,officialInk} from '../src/official/catalog.ts'
 const root=resolve(fileURLToPath(new URL('../../',import.meta.url)))
 const childOrigin='http://127.0.0.1:49382',parentOrigin='http://127.0.0.1:49383'
 const look={shape:'cercle',color:'encre',expression:'neutre',size:96}
@@ -13,7 +14,7 @@ const ui={fps:45,dwellMs:1600,rotation:DEFAULT_ROTATION,cols:2,rows:1}
 const aliases=createOpaqueIds(),row=displayRows([{id:'real-session-/path',name:'private title',activity:'thinking',changedAt:1700000000000,isChild:false,childCount:0,pose:false,look}],aliases)[0]
 const token='a'.repeat(32),epoch='b'.repeat(32)
 const snapshot=(more={})=>({v:1,kind:'SNAPSHOT',nonce:token,epoch,seq:1,sentAt:1700000000000,rows:[row],ui,...more})
-test('state vocabularies match production exactly',()=>{assert.deepEqual(ACTIVITY,ACTIVITY_ORDER);const source=readFileSync(resolve(root,'plugin/src/bot/states.ts'),'utf8');const ids=[...source.split('export type StateId =')[1].split('export interface StateDef')[0].matchAll(/'([a-z]+)'/g)].map(m=>m[1]);assert.deepEqual(new Set(ANIMATION),new Set(ids));assert.equal(ANIMATION.length,24)})
+test('state vocabularies match production exactly',()=>{assert.deepEqual(ACTIVITY,ACTIVITY_ORDER);assert.deepEqual(new Set(ANIMATION),new Set(OFFICIAL_STATES.map(s=>s.id)));assert.equal(ANIMATION.length,53)})
 test('identity projection excludes raw IDs and names; snapshot exactness',()=>{
  assert.match(row.id,/^[a-f0-9]{32}$/);assert.equal(row.name,'当前会话');assert.equal(aliases.get('real-session-/path'),row.id)
  assert.equal(JSON.stringify(row).includes('private'),false);assert.equal(JSON.stringify(row).includes('/path'),false)
@@ -45,7 +46,7 @@ test('pinned source and origin, contiguous sequence and fresh resync',()=>{
  now+=12001;assert.equal(child.view().state,'unsynced')
 })
 test('test-only build and server-side render have no DSH runtime import',async()=>{
- execFileSync(process.execPath,['tools/build-isolated-child.mjs','--child-origin='+childOrigin,'--parent-origin='+parentOrigin],{cwd:root,stdio:'pipe'})
+ execFileSync(process.execPath,['工程工具/build-isolated-child.mjs','--child-origin='+childOrigin,'--parent-origin='+parentOrigin],{cwd:root,stdio:'pipe'})
  const meta=JSON.parse(readFileSync(resolve(root,'.test-build/isolation/build-meta.json'),'utf8'));const beacon=readFileSync(resolve(root,'.test-build/isolation/owner.js'),'utf8');assert.match(meta.capability,/^[a-f0-9]{64}$/);assert.ok(beacon.includes(meta.capability));assert.ok(beacon.includes(parentOrigin));assert.match(beacon,/G2_OWNER/);const js=readFileSync(resolve(root,'.test-build/isolation/app.js'),'utf8')
  assert.doesNotMatch(js,/_work[\/]|localStorage|sessionManager|fetch\(/)
  const {build}=await import('../../node_modules/esbuild/lib/main.js')
@@ -95,11 +96,11 @@ test('offline Chromium renders real Bot, pose freeze, and visible unsynced fallb
   assert.deepEqual(await frame.locator('article').evaluateAll(cards=>cards.map(card=>getComputedStyle(card).backgroundColor)),Array(9).fill('rgb(232, 223, 200)'))
   assert.ok(await frame.locator('article svg path[fill="#e8dfc8"]').count()>0,'Bot paper/depth mask must use same safe canvas color')
   assert.deepEqual(await frame.locator('article').first().evaluate(card=>[getComputedStyle(card).backgroundColor,getComputedStyle(card.querySelector('.isolation-status')).backgroundColor,getComputedStyle(card.querySelector('.isolation-children')).backgroundColor]),Array(3).fill('rgb(232, 223, 200)'),'both capsules reuse the exact sampled beige canvas')
-  const palette=[['encre','#0a0a0c'],['brun','#8b5e3c'],['rouge','#e8483f'],['orange','#f08a24'],['ambre','#f0b429'],['vert','#3ecf8e'],['turquoise','#2fbfa0'],['bleu','#3b93f0'],['violet','#8b5cf6'],['rose','#e152b0'],['gris','#a3a3a3'],['creme','#f1efe9']]
+  const palette=['encre','brun','rouge','orange','ambre','vert','turquoise','bleu','violet','rose','gris','creme'].map(color=>[color,officialInk(color)])
   for(const [index,[color,hex]] of palette.entries()){
    await page.evaluate(({childOrigin,row,ui,color,seq})=>{document.querySelector('iframe').contentWindow.postMessage({v:1,kind:'SNAPSHOT',nonce:'a'.repeat(32),epoch:'b'.repeat(32),seq,sentAt:Date.now(),rows:[{...row,pose:false,isChild:false,childCount:0,look:{...row.look,color}}],ui:{...ui,cols:1,rows:1,canvas:'#e8dfc8'}},childOrigin)},{childOrigin,row,ui,color,seq:index+3})
-   try{await frame.locator('article svg rect[fill="'+hex+'"]').first().waitFor({state:'attached',timeout:3000})}
-   catch(error){const current=await frame.locator('article').first().evaluate(el=>({activity:el.getAttribute('data-activity'),fills:[...el.querySelectorAll('svg rect')].map(node=>node.getAttribute('fill'))})).catch(()=>null);throw new Error('palette '+color+' expected '+hex+' but saw '+JSON.stringify(current),{cause:error})}
+   try{await frame.locator('article [data-engine="grok-bot-1.0.1"] svg [fill="'+hex+'"]').first().waitFor({state:'attached',timeout:3000})}
+   catch(error){const current=await frame.locator('article').first().evaluate(el=>({activity:el.getAttribute('data-activity'),fills:[...el.querySelectorAll('svg [fill]')].map(node=>node.getAttribute('fill'))})).catch(()=>null);throw new Error('palette '+color+' expected '+hex+' but saw '+JSON.stringify(current),{cause:error})}
   }
   await page.setViewportSize({width:565,height:1248})
   await page.evaluate(({childOrigin,row,ui})=>{document.querySelector('iframe').contentWindow.postMessage({v:1,kind:'SNAPSHOT',nonce:'a'.repeat(32),epoch:'b'.repeat(32),seq:15,sentAt:Date.now(),rows:Array.from({length:6},(_,i)=>({...row,id:(i+1).toString(16).padStart(32,'0'),pose:false,childCount:i%2?0:2,look:{...row.look,size:260}})),ui:{...ui,cols:2,rows:3,canvas:'#e8dfc8'}},childOrigin)},{childOrigin,row,ui})

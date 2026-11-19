@@ -118,7 +118,8 @@ export function avatarProjectionOf(list: ListSnapshot | undefined, id: string): 
   if (typeof bg !== 'number' || !Number.isFinite(bg)) return undefined
   if (typeof compacting !== 'boolean') return undefined
   if (typeof errorAt !== 'number' || !Number.isFinite(errorAt)) return undefined
-  return { tool, tools, bg, compacting, errorAt }
+  if (v.errorKind !== undefined && v.errorKind !== null && v.errorKind !== 'http' && v.errorKind !== 'provider') return undefined
+  return { tool, tools, bg, compacting, errorAt, errorKind: v.errorKind as AvatarProjection['errorKind'] }
 }
 
 /**
@@ -159,7 +160,8 @@ export function deriveAgents(
   list: ListSnapshot | undefined,
   status: Map<string, SessionStatus> | undefined,
   now: number,
-  sleepMinutes: number
+  sleepMinutes: number,
+  livePhases?: ReadonlyMap<string, 'thinking' | 'streaming' | 'sending' | 'receiving'>
 ): AgentRow[] {
   if (!list) return []
   const names = teamNames(list)
@@ -187,7 +189,8 @@ export function deriveAgents(
         proj: projection,
         now,
         sleepMinutes,
-        teamPhase: member?.phase
+        teamPhase: member?.phase,
+        livePhase: livePhases?.get(id)
       }),
       changedAt: row.updatedAt ?? 0,
       projection

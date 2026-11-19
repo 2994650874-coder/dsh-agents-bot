@@ -96,7 +96,7 @@ test('two-cell real AvatarPanel keeps edit and remove controls in parent origin'
   assert.deepEqual(dark,['rgb(23, 25, 32)','rgb(255, 255, 255)'],'dark sidebar canvas and capsule must retain readable sampled contrast')
   await page.evaluate(()=>{document.body.style.backgroundColor='#e8dfc8';window.__setTool('read')})
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.davf-isolation-startup')).backgroundColor==='rgb(232, 223, 200)')
-  if(process.env.BOT_STARTUP_PREVIEW){await page.waitForTimeout(2600);await page.screenshot({path:resolve(root,'_work/startup-preview.png')})}
+  if(process.env.BOT_STARTUP_PREVIEW){await page.waitForTimeout(2600);await page.screenshot({path:resolve(root,'.test-build/startup-preview.png')})}
   releaseOwner()
   const child=page.frameLocator('iframe[title="隔离活动 AI"]')
   await child.locator('article').nth(1).waitFor({timeout:12000})
