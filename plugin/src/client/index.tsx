@@ -1,3 +1,4 @@
+import {bindClosetWidth} from './Closet'
 /**
  * dsh-agents-bot —— 浏览器半侧入口
  *
@@ -40,11 +41,11 @@
  * 周期自动重跑。
  */
 import type { Context } from '@deepseek-ai/cordis'
-import { AvatarPanel } from './AvatarPanel'
+import { Closet } from './Closet'
 import { GuideIcon } from './GuideIcon'
-import { MainOverlayG2 } from './MainOverlayG2'
+import { Companion } from './Companion'
 import { setSidebarNavigator } from './mainOverlayMode'
-import { SettingsPage } from './Settings'
+import { PET_STYLE } from './petStyle'
 import { STYLE } from './style'
 import { bindSignalSessions } from './useLiveSignals'
 import { bindSystemErrorRemote } from './liveSignals'
@@ -61,8 +62,8 @@ const TAB_ID = 'dsh-agents-bot'
 const TAB_KIND = 'agentsBot'
 
 /** 引导页入口与 tab 标题的文案。 */
-const TITLE = '活动 AI'
-const DESC = '把每个 agent 正在做什么画成会呼吸的形象，并排看。'
+const TITLE = '我的衣橱'
+const DESC = '调整对话伴侣的外观、停靠方式与动作。'
 
 /**
  * 设置页在 `plugins.bundle.config` 上的注册键。
@@ -84,7 +85,7 @@ function installStyle(): void {
   const tag = document.createElement('style')
   tag.dataset.plugin = 'dsh-agents-bot'
   tag.dataset.pluginCss = 'dsh-agents-bot'
-  tag.textContent = STYLE
+  tag.textContent = STYLE + PET_STYLE
   document.head.appendChild(tag)
 }
 
@@ -93,11 +94,11 @@ export function apply(ctx: Context): void {
   ctx.inject(['sessions'], (scope: any) => bindSignalSessions(scope.sessions))
   ctx.inject(['remote'], (scope: any) => bindSystemErrorRemote(scope.remote))
 
-  // G2 frame slot stays registered; only explicit placement activates its Bot canvas.
+  // One frame slot serves either the composer companion or the legacy floating pair.
   const disposeOverlay = ctx.slots.inject('shell.overlay', () =>
     ctx.slots.register(
       { name: 'shell.overlay', id: 'dsh-agents-bot.main-overlay-g0' },
-      MainOverlayG2 as never
+      Companion as never
     )
   )
   ctx.effect(() => () => {
@@ -105,6 +106,13 @@ export function apply(ctx: Context): void {
   }, 'agent-avatar: G2 explicit main overlay registration')
 
   // Public navigation service survives the sidebar body being hidden or destroyed.
+  // DSH rc.5 exposes the same action used by its native resize handle.
+  ctx.inject(['layout'], (scope:Context)=>{
+    const actions=(scope as unknown as {layout?:{panels?:{setRightbar?:(px:number)=>void}}}).layout?.panels
+    if(typeof actions?.setRightbar!=='function')return
+    bindClosetWidth(px=>actions.setRightbar?.(px))
+    return ()=>bindClosetWidth()
+  })
   ctx.inject(['sidebarRight'], (scope: Context) => {
     const service = (scope as unknown as { sidebarRight?: { openTab: (kind: string, options?: { paneId?: string }) => void } }).sidebarRight
     if (!service) return
@@ -162,7 +170,7 @@ export function apply(ctx: Context): void {
         scope.slots.inject('sidebar.right.pane.tab', () =>
           scope.slots.register(
             { name: 'sidebar.right.pane.tab', key: TAB_ID },
-            AvatarPanel as never
+            Closet as never
           )
         )
       )
@@ -190,41 +198,8 @@ export function apply(ctx: Context): void {
     }
   })
 
-  /**
-   * 设置页注册。
-   *
-   * 不用 `ctx.inject`：`slots` 已经在 `inject` 数组里声明过了，`apply`
-   * 跑起来的时候它一定在。设置页和右栏是两件独立的事 —— 右栏没启用时
-   * 设置页照样该出现（用户在设置里就能配动画，不需要先开右栏）。
-   *
-   * `plugins.bundle.config` 的条目渲染成 `({ view }) => ...`，
-   * `view === 'page'` 是详情页里那块表单，`'summary'` 是一句话摘要。
-   */
-  const settingsRegistered: (() => void)[] = []
-  try {
-    for (const key of SETTINGS_KEYS) {
-      const d = ctx.slots.inject('plugins.bundle.config', () =>
-        ctx.slots.register(
-          { name: 'plugins.bundle.config', key },
-          function AgentAvatarSettings({ view }: { view?: string }) {
-            // summary 是组合包卡片下面那一行字；我们只提供正式表单。
-            if (view === 'summary') return null
-            return <SettingsPage />
-          } as never
-        )
-      )
-      if (typeof d === 'function') settingsRegistered.push(d as () => void)
-    }
-  } catch {
-    for (const d of settingsRegistered) d()
-  }
-
   ctx.effect(() => () => {
     const d1 = disposeRight as unknown as { dispose?: () => void }
     if (typeof d1?.dispose === 'function') d1.dispose()
   }, 'agent-avatar: right sidebar registration')
-
-  ctx.effect(() => () => {
-    for (const d of settingsRegistered) d()
-  }, 'agent-avatar: settings page registration')
 }

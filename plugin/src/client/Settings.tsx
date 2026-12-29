@@ -1,3 +1,4 @@
+import { DockControls } from './dockPreferences'
 /**
  * 设置页：通用配置。
  *
@@ -167,11 +168,7 @@ function OfficialSettings() {
   const previewLook = { ...look, shape: previewShape ?? look.shape, color: previewColor ?? look.color, expression: previewExpression ?? look.expression }
   return <div className="davs">
     <OfficialPreview look={previewLook} />
-    <div className="davs-section"><h4 className="davs-title">外观</h4><p className="davs-desc">官方动作会随活动自动变化；待机时使用默认表情。</p>
-      <h5>形状</h5><BalancedChips count={Object.keys(SHAPE_OPTIONS).length}>{Object.entries(SHAPE_OPTIONS).map(([id,label])=><button key={id} className={`davs-chip${resolveOfficialShape(look.shape)===id?' is-on':''}`} onClick={()=>{setLook(undefined,{...look,shape:id});setPreviewShape(null)}}>{label}</button>)}</BalancedChips>
-      <h5>颜色</h5><div className="davs-chips">{Object.entries(COLOR_OPTIONS).map(([id,label])=><button key={id} className={`davs-chip${look.color===id?' is-on':''}`} onClick={()=>{setLook(undefined,{...look,color:id});setPreviewColor(null)}} style={{borderBottomColor:inkOf(id)}}>{label}</button>)}</div>
-      <h5>默认表情</h5><BalancedChips count={Object.keys(EXPRESSION_OPTIONS).length}>{Object.entries(EXPRESSION_OPTIONS).map(([id,label])=><button key={id} className={`davs-chip${resolveOfficialExpression(look.expression)===id?' is-on':''}`} onClick={()=>{setLook(undefined,{...look,expression:id});setPreviewExpression(null)}}>{label}</button>)}</BalancedChips>
-    </div>
+    <DockControls /><Outfit />
     <PresetSection />
     <details className="davs-section"><summary>高级设置</summary>
     <div className="davs-section"><h4 className="davs-title">休眠</h4><div className="davs-chips">{SLEEP_OPTIONS.map(o=><button key={o.id} className={`davs-chip${sleepMinutes===o.id?' is-on':''}`} onClick={()=>setSleepMinutes(o.id)}>{o.label}</button>)}</div></div>
@@ -362,3 +359,14 @@ function PresetSection() {
 }
 
 const PREVIEW_SIZE = 288
+
+export function Outfit(){
+  const look=useUi("look")
+  return (
+    <div className="davs-section"><h4 className="davs-title">外观</h4><p className="davs-desc">官方动作会随活动自动变化；待机时使用默认表情。</p>
+      <h5>形状</h5><BalancedChips count={Object.keys(SHAPE_OPTIONS).length}>{Object.entries(SHAPE_OPTIONS).map(([id,label])=><button key={id} className={`davs-chip${resolveOfficialShape(look.shape)===id?' is-on':''}`} onClick={()=>{setLook(undefined,{...look,shape:id});setPreviewShape(null)}}>{label}</button>)}</BalancedChips>
+      <h5>颜色</h5><div className="davs-chips">{Object.entries(COLOR_OPTIONS).map(([id,label])=><button key={id} className={`davs-chip${look.color===id?' is-on':''}`} onClick={()=>{setLook(undefined,{...look,color:id});setPreviewColor(null)}} style={{borderBottomColor:inkOf(id)}}>{label}</button>)}</div>
+      <h5>默认表情</h5><BalancedChips count={Object.keys(EXPRESSION_OPTIONS).length}>{Object.entries(EXPRESSION_OPTIONS).map(([id,label])=><button key={id} className={`davs-chip${resolveOfficialExpression(look.expression)===id?' is-on':''}`} onClick={()=>{setLook(undefined,{...look,expression:id});setPreviewExpression(null)}}>{label}</button>)}</BalancedChips>
+    </div>
+  )
+}

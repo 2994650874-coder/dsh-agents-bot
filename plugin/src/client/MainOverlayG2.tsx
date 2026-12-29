@@ -1,3 +1,4 @@
+import { Companion } from './Companion'
 /** G2 frame Bot: explicit placement, local geometry, no session snapshot (G3). */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MainAnimationLayer } from './MainAnimationLayer'
@@ -94,7 +95,7 @@ interface OverlaySlotProps { useSessions?: Hook; useSessionStatus?: Hook; useWor
 /** Standard all-scope Slot hooks remain mounted even when the sidebar Bot tab unmounts. */
 export function MainOverlayG2({ useSessions, useSessionStatus, useWorkspaces }: OverlaySlotProps = {}) {
   const mode = useMainOverlayMode()
-  if (mode.place !== 'main') return null
+  if (mode.place !== 'main') return useSessions && useSessionStatus ? <Companion useSessions={useSessions} useSessionStatus={useSessionStatus}/> : null
   if (useSessions && useSessionStatus && useWorkspaces) return <LiveOverlayBot origin={mode.origin} returnError={mode.returnError}
     useSessions={useSessions} useSessionStatus={useSessionStatus} useWorkspaces={useWorkspaces} />
   return <ActiveBot origin={mode.origin} returnError={mode.returnError} data={null} />

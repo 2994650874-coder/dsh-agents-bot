@@ -14,13 +14,13 @@ window.__ModuleLoader__.load({
     };
     var __copyProps = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
-        for (let key of __getOwnPropNames(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+        for (let key4 of __getOwnPropNames(from))
+          if (!__hasOwnProp.call(to, key4) && key4 !== except)
+            __defProp(to, key4, { get: () => from[key4], enumerable: !(desc = __getOwnPropDesc(from, key4)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS = (mod2) => __copyProps(__defProp({}, "__esModule", { value: true }), mod2);
 
     // plugin/src/client/index.tsx
     var index_exports = {};
@@ -30,21 +30,14 @@ window.__ModuleLoader__.load({
     });
     module.exports = __toCommonJS(index_exports);
 
-    // plugin/src/client/AvatarPanel.tsx
-    var import_react9 = require("react");
+    // plugin/src/client/Closet.tsx
+    var import_react7 = require("react");
 
-    // plugin/src/client/Bot.tsx
+    // plugin/src/client/Daily.tsx
+    var import_react3 = require("react");
+
+    // plugin/src/client/store.ts
     var import_react = require("react");
-
-    // plugin/src/client/visualSignals.ts
-    function selectVisualState(base2, interaction, waking = false) {
-      if (base2 === "turntable" || base2 === "alerting" || base2 === "failed" || base2 === "blocked") return base2;
-      if (interaction === "dragging") return "dragging";
-      return waking ? "waking" : base2;
-    }
-    function shouldWake(previous, next) {
-      return previous === "sleeping" && !["sleeping", "turntable", "alerting", "failed", "blocked", "spawning"].includes(next);
-    }
 
     // plugin/src/official/catalog.ts
     var OFFICIAL_GROUPS = [{ "id": "Lifecycle", "label": "生命周期", "states": ["idle", "listening", "thinking", "streaming", "searching", "reading", "working", "coding", "running", "computing", "controlling", "waiting", "blocked", "finished", "failed", "sleeping", "waking"] }, { "id": "Reactions", "label": "反应", "states": ["happy", "excited", "laughing", "proud", "curious", "playful", "shy", "surprised", "suspicious", "angry", "confused", "sad", "drowsy", "bored", "scared", "celebrate", "approving"] }, { "id": "Morphs", "label": "变形", "states": ["orbit", "radar", "progress", "spawning", "loading", "dictating", "sending", "receiving", "uploading", "writing", "alerting", "bouncing", "powering-down"] }, { "id": "Product", "label": "产品", "states": ["humming", "notifying", "dragging"] }, { "id": "Brand", "label": "品牌", "states": ["logo", "showcase", "turntable"] }];
@@ -76,6 +69,463 @@ window.__ModuleLoader__.load({
     }
     function officialInk(color) {
       return OFFICIAL_COLORS.find((x) => x.id === resolveOfficialColor(color)).value;
+    }
+
+    // plugin/src/client/look.ts
+    var DEFAULT_LOOK = {
+      shape: "blob",
+      color: "black",
+      expression: "neutral",
+      size: 96
+    };
+    var SHAPE_LABEL = {
+      cercle: "圆",
+      galet: "卵石",
+      squircle: "圆角方",
+      capsule: "胶囊",
+      triangle: "三角",
+      hexagone: "六边形",
+      nuage: "云",
+      goutte: "水滴",
+      // 以下 6 个来自 grok-icon-study 的 animation.html，半径由
+      // `tools/gen-shapes.mjs` 从它的 SVG path 转换而来（见 README
+      // 《能不能把它的「编辑页面」搬进设置页》）。
+      bouclier: "盾牌",
+      dome: "穹顶",
+      arche: "拱门",
+      cylindre: "圆柱",
+      gemme: "宝石",
+      cristal: "晶体",
+      oeuf: "蛋"
+    };
+    var COLOR_LABEL = {
+      encre: "墨黑",
+      brun: "棕",
+      rouge: "红",
+      orange: "橙",
+      ambre: "琥珀",
+      vert: "绿",
+      turquoise: "青绿",
+      bleu: "蓝",
+      violet: "紫",
+      rose: "粉",
+      gris: "灰",
+      creme: "奶油"
+    };
+    var EXPR_LABEL = {
+      neutre: "中性",
+      attentif: "专注",
+      surpris: "惊讶",
+      excite: "兴奋",
+      heureux: "开心",
+      hilare: "大笑",
+      colere: "生气",
+      triste: "难过",
+      effraye: "害怕",
+      mefiant: "戒备",
+      confus: "困惑",
+      curieux: "好奇",
+      fier: "自豪",
+      timide: "害羞",
+      blase: "厌了",
+      somnolent: "困倦"
+    };
+    var PRESET_SIZE = 8;
+    var PRESET_MAX = PRESET_SIZE;
+    var EXPRESSION_ORDER = [
+      "neutre",
+      "curieux",
+      "confus",
+      "attentif",
+      "timide",
+      "somnolent",
+      "triste",
+      "effraye",
+      "surpris",
+      "excite",
+      "heureux",
+      "hilare",
+      "colere",
+      "mefiant",
+      "fier",
+      "blase"
+    ];
+    var EXPRESSION_PRESET_ORDER = EXPRESSION_ORDER;
+    var PRESET_DEFAULT = [
+      { shape: "squircle", color: "brown", expression: "confused" },
+      { shape: "hex", color: "red", expression: "inspecting" },
+      { shape: "cloud", color: "orange", expression: "inspecting" },
+      { shape: "cylinder", color: "yellow", expression: "calm" },
+      { shape: "arch", color: "green", expression: "sleepy" },
+      { shape: "dome", color: "cyan", expression: "sleepy" },
+      { shape: "teardrop", color: "blue", expression: "surprised" },
+      { shape: "egg", color: "violet", expression: "surprised" }
+    ];
+    var SHAPE_OPTIONS = Object.fromEntries(OFFICIAL_SHAPES.map((x) => [x.id, x.label]));
+    var COLOR_OPTIONS = Object.fromEntries(OFFICIAL_COLORS.map((x) => [x.id, x.label]));
+    var EXPRESSION_OPTIONS = Object.fromEntries(OFFICIAL_EXPRESSIONS.map((x) => [x.id, x.label]));
+    var SHAPE_IDS = Object.keys(SHAPE_OPTIONS);
+    function sanitizePreset(raw) {
+      if (!Array.isArray(raw)) return PRESET_DEFAULT.map((r) => ({ ...r, shape: resolveOfficialShape(r.shape), expression: resolveOfficialExpression(r.expression) }));
+      const out = [];
+      for (const row2 of raw) {
+        if (!row2 || typeof row2 !== "object") continue;
+        const { shape, color, expression } = row2;
+        if (typeof shape !== "string" || !(shape in SHAPE_LABEL) && !OFFICIAL_SHAPES.some((x) => x.id === shape)) continue;
+        if (typeof expression !== "string" || !(expression in EXPR_LABEL) && !OFFICIAL_EXPRESSIONS.some((x) => x.id === expression)) continue;
+        const fallbackColor = PRESET_DEFAULT[out.length]?.color ?? DEFAULT_LOOK.color;
+        const safeColor = typeof color === "string" && (color in COLOR_LABEL || OFFICIAL_COLORS.some((x) => x.id === color)) ? color : fallbackColor;
+        out.push({ shape: resolveOfficialShape(shape), color: resolveOfficialColor(safeColor), expression: resolveOfficialExpression(expression) });
+        if (out.length >= PRESET_MAX) break;
+      }
+      return out.length ? out : PRESET_DEFAULT.map((r) => ({ ...r, shape: resolveOfficialShape(r.shape), expression: resolveOfficialExpression(r.expression) }));
+    }
+    function inkOf(color) {
+      return officialInk(color);
+    }
+
+    // plugin/src/client/activities.ts
+    var ACTIVITY_PRESENTATION = {
+      idle: { label: "空闲", color: "#8db6a0" },
+      thinking: { label: "思考中", color: "#5aa9e6" },
+      streaming: { label: "输出中", color: "#5aa9e6" },
+      sending: { label: "发送中", color: "#5aa9e6" },
+      receiving: { label: "接收输入", short: "接收", color: "#5aa9e6" },
+      working: { label: "工作中", color: "#5aa9e6" },
+      awaiting: { label: "等待结果", short: "等待", color: "#5aa9e6" },
+      reading: { label: "读文件", color: "#5aa9e6" },
+      searching: { label: "检索中", color: "#5aa9e6" },
+      running: { label: "跑命令", color: "#5aa9e6" },
+      writing: { label: "写文件", color: "#5aa9e6" },
+      compacting: { label: "压缩上下文", short: "压缩", color: "#5aa9e6" },
+      background: { label: "后台任务", short: "后台", color: "#5aa9e6" },
+      waiting: { label: "等待确认", short: "等待", color: "#f0b429" },
+      done: { label: "刚完成", short: "完成", color: "#5aa9e6" },
+      system_error: { label: "系统错误", color: "#e0563f" },
+      warning: { label: "请求警示", short: "警示", color: "#f0b429" },
+      error: { label: "出错", color: "#e0563f" },
+      spawning: { label: "启动中", short: "启动", color: "#5aa9e6" },
+      sleep: { label: "休眠", color: "#8db6a0" }
+    };
+    var ACTIVITY_LABEL = Object.fromEntries(
+      Object.entries(ACTIVITY_PRESENTATION).map(([activity, presentation]) => [activity, presentation.label])
+    );
+    var ACTIVITY_ORDER = [
+      "idle",
+      "thinking",
+      "streaming",
+      "sending",
+      "receiving",
+      "working",
+      "awaiting",
+      "reading",
+      "searching",
+      "running",
+      "writing",
+      "compacting",
+      "background",
+      "waiting",
+      "done",
+      "error",
+      "warning",
+      "system_error",
+      "spawning",
+      "sleep"
+    ];
+    var MAX_ROTATION_ITEMS = 2;
+    var MIN_PLAYS = 1;
+    var MAX_PLAYS = 20;
+    var DEFAULT_ROTATION = Object.fromEntries(ACTIVITY_ORDER.map((a) => [a, [{ state: officialStateForActivity(a), plays: 1 }]]));
+    var ACTIVITY_STATE = Object.fromEntries(
+      ACTIVITY_ORDER.map((a) => [a, DEFAULT_ROTATION[a][0].state])
+    );
+    var SLEEP_OPTIONS = [
+      { id: 5, label: "5 分钟" },
+      { id: 10, label: "10 分钟" },
+      { id: 15, label: "15 分钟" },
+      { id: 30, label: "30 分钟" },
+      { id: 60, label: "1 小时" },
+      { id: 120, label: "2 小时" },
+      { id: 0, label: "永不" }
+    ];
+    var DEFAULT_SLEEP_MINUTES = 30;
+    function activityOfTool(tool) {
+      switch (tool) {
+        case "read":
+        case "read_image":
+        case "knowledge_get_document":
+          return "reading";
+        case "grep":
+        case "glob":
+        case "web_search":
+        case "web_fetch":
+        case "anysearch_search":
+        case "anysearch_batch_search":
+        case "anysearch_capabilities":
+        case "knowledge_search":
+          return "searching";
+        case "bash":
+        case "pwsh":
+        case "terminal_send":
+        case "run_code":
+          return "running";
+        case "write":
+        case "edit":
+          return "writing";
+        case "spawn_teammate":
+        case "subagent":
+        case "subagent_fork":
+        case "workflow":
+        case "ralph":
+          return "spawning";
+        case "ask_user_question":
+          return "waiting";
+        case "wait_agent":
+        case "job_wait":
+          return "awaiting";
+        case "send_message":
+          return "sending";
+        default:
+          return "working";
+      }
+    }
+    var ANIMATION_OPTIONS = OFFICIAL_STATES;
+
+    // plugin/src/client/store.ts
+    var ANIMATION_IDS = new Set(ANIMATION_OPTIONS.map((o) => o.id));
+    var MAX_MONITORED = 9;
+    var FPS_OPTIONS = [
+      { id: 45, label: "45", hint: "省一些 CPU，动画仍算顺" },
+      { id: 60, label: "60", hint: "标准流畅（默认）" },
+      { id: 90, label: "90", hint: "高刷可选；隔离子页绘制量增加" },
+      { id: 120, label: "120", hint: "高刷可选；隔离子页绘制量更高" }
+    ];
+    var DEFAULT_FPS = 60;
+    var DEFAULT_MAIN_BOT_SIZE = 96;
+    var MIN_MAIN_BOT_SIZE = 64;
+    var MAX_MAIN_BOT_SIZE = 192;
+    function readMainBotSize(raw) {
+      const size = typeof raw === "number" ? raw : Number(raw);
+      return Number.isFinite(size) && size >= MIN_MAIN_BOT_SIZE && size <= MAX_MAIN_BOT_SIZE ? Math.round(size) : DEFAULT_MAIN_BOT_SIZE;
+    }
+    var DWELL_OPTIONS = [
+      { id: 0, label: "关闭", hint: "真实反映每一刻，但短动画会一闪而过" },
+      { id: 1200, label: "1.2 秒", hint: "轻微平滑，短活动仍常出现" },
+      { id: 1600, label: "1.6 秒", hint: "推荐：动画基本能播完，读文件仍看得见" },
+      { id: 3e3, label: "3.0 秒", hint: "最平滑，能装下环绕 / 上传的整遍；短活动会合并很多" }
+    ];
+    var DEFAULT_DWELL_MS = 0;
+    var KEY = "dsh-agents-bot:ui";
+    var LEGACY_KEY = "dsh-agent-avatar:ui";
+    function readStored() {
+      try {
+        const fresh = localStorage.getItem(KEY);
+        if (fresh !== null) return fresh;
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy === null) return null;
+        localStorage.setItem(KEY, legacy);
+        localStorage.removeItem(LEGACY_KEY);
+        return legacy;
+      } catch {
+        return null;
+      }
+    }
+    function num(v, fallback) {
+      return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+    }
+    function load() {
+      try {
+        const raw = readStored();
+        if (!raw) return {};
+        const v = JSON.parse(raw);
+        const look2 = readLook(v.look);
+        const picked = Array.isArray(v.picked) ? v.picked.filter((x) => typeof x === "string") : [];
+        return {
+          picked: picked.slice(0, MAX_MONITORED - 1),
+          look: look2,
+          // Older installs rendered the second Bot with global look. Snapshot that look once
+          // when this key is absent; never share its object reference or overwrite an existing choice.
+          messageLook: Object.prototype.hasOwnProperty.call(v, "messageLook") ? readLook(v.messageLook) : { ...look2 },
+          looks: readLooks(v.looks),
+          customizer: v.customizer === true,
+          fps: readFps(v.fps),
+          mainBotSize: readMainBotSize(v.mainBotSize),
+          dwellMs: readDwell(v.dwellMs),
+          rotation: readRotation(v.rotation),
+          preset: readPreset(v.preset, v.shapeOrder),
+          sleepMinutes: readSleep(v.sleepMinutes)
+        };
+      } catch {
+        return {};
+      }
+    }
+    function readFps(raw) {
+      const n = typeof raw === "number" ? raw : Number(raw);
+      for (const o of FPS_OPTIONS) if (o.id === n) return o.id;
+      return DEFAULT_FPS;
+    }
+    function readSleep(raw) {
+      const n = typeof raw === "number" ? raw : Number(raw);
+      for (const o of SLEEP_OPTIONS) if (o.id === n) return o.id;
+      return DEFAULT_SLEEP_MINUTES;
+    }
+    function readDwell(raw) {
+      const n = typeof raw === "number" ? raw : Number(raw);
+      if (n === 2400) return 3e3;
+      for (const o of DWELL_OPTIONS) if (o.id === n) return o.id;
+      return DEFAULT_DWELL_MS;
+    }
+    function readPreset(raw, legacy) {
+      if (raw !== void 0) return sanitizePreset(raw);
+      if (!Array.isArray(legacy)) return [...PRESET_DEFAULT];
+      const exprBase = DEFAULT_LOOK.expression;
+      const at = EXPRESSION_PRESET_ORDER.indexOf(exprBase);
+      const out = legacy.filter((x) => typeof x === "string").slice(0, PRESET_MAX).map((shape, i) => ({
+        shape,
+        expression: EXPRESSION_PRESET_ORDER[(Math.max(0, at) + i + 1) % EXPRESSION_PRESET_ORDER.length] ?? DEFAULT_LOOK.expression
+      }));
+      return out.length ? sanitizePreset(out) : [...PRESET_DEFAULT];
+    }
+    function readLook(raw) {
+      const v = raw ?? {};
+      return {
+        shape: resolveOfficialShape(typeof v.shape === "string" ? v.shape : DEFAULT_LOOK.shape),
+        color: resolveOfficialColor(typeof v.color === "string" ? v.color : DEFAULT_LOOK.color),
+        expression: resolveOfficialExpression(typeof v.expression === "string" ? v.expression : DEFAULT_LOOK.expression),
+        size: num(v.size, DEFAULT_LOOK.size)
+      };
+    }
+    function readLooks(raw) {
+      const out = {};
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+      for (const [id2, value2] of Object.entries(raw)) {
+        if (typeof id2 === "string" && value2 && typeof value2 === "object") out[id2] = readLook(value2);
+      }
+      return out;
+    }
+    function readRotation(raw) {
+      const out = {};
+      const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      for (const activity of ACTIVITY_ORDER) {
+        const fallback = DEFAULT_ROTATION[activity];
+        const value2 = src[activity];
+        if (!Array.isArray(value2)) {
+          out[activity] = fallback;
+          continue;
+        }
+        const items = value2.slice(0, MAX_ROTATION_ITEMS).map((item) => {
+          if (!item || typeof item !== "object") return null;
+          const { state: state2, plays } = item;
+          if (typeof state2 !== "string") return null;
+          if (!ANIMATION_IDS.has(state2)) return null;
+          const n = typeof plays === "number" ? plays : Number(plays);
+          if (!Number.isFinite(n)) return null;
+          return { state: state2, plays: Math.min(MAX_PLAYS, Math.max(MIN_PLAYS, Math.round(n))) };
+        }).filter((x) => x !== null);
+        out[activity] = items.length > 0 ? items : fallback;
+      }
+      return out;
+    }
+    var persisted = load();
+    var DEFAULTS = {
+      picked: persisted.picked ?? [],
+      look: persisted.look ?? DEFAULT_LOOK,
+      messageLook: persisted.messageLook ?? { ...DEFAULT_LOOK },
+      looks: persisted.looks ?? {},
+      // Placement is window memory. A previous main-mode expansion must not reopen on a fresh sidebar window.
+      // This runs once at module initialization, not on every AvatarPanel remount.
+      customizer: false,
+      picker: false,
+      editTarget: void 0,
+      preview: null,
+      previewExpression: null,
+      previewShape: null,
+      previewColor: null,
+      previewRotation: null,
+      fps: persisted.fps ?? DEFAULT_FPS,
+      mainBotSize: persisted.mainBotSize ?? DEFAULT_MAIN_BOT_SIZE,
+      dwellMs: persisted.dwellMs ?? DEFAULT_DWELL_MS,
+      rotation: persisted.rotation ?? DEFAULT_ROTATION,
+      preset: persisted.preset ?? [...PRESET_DEFAULT],
+      sleepMinutes: persisted.sleepMinutes ?? DEFAULT_SLEEP_MINUTES
+    };
+    var state = { ...DEFAULTS, picker: false, editTarget: void 0, preview: null };
+    var subs = /* @__PURE__ */ new Set();
+    function emit() {
+      for (const fn of subs) fn();
+    }
+    function persist() {
+      try {
+        localStorage.setItem(
+          KEY,
+          JSON.stringify({
+            picked: state.picked,
+            look: state.look,
+            messageLook: state.messageLook,
+            looks: state.looks,
+            customizer: state.customizer,
+            fps: state.fps,
+            mainBotSize: state.mainBotSize,
+            dwellMs: state.dwellMs,
+            rotation: state.rotation,
+            preset: state.preset,
+            sleepMinutes: state.sleepMinutes
+          })
+        );
+      } catch {
+      }
+    }
+    function patchUi(patch) {
+      state = { ...state, ...patch };
+      persist();
+      emit();
+    }
+    function setLook(target, next) {
+      if (target === void 0) {
+        patchUi({ look: next });
+        return;
+      }
+      patchUi({ looks: { ...state.looks, [target]: next } });
+    }
+    function setFps(fps) {
+      if (state.fps === fps) return;
+      patchUi({ fps });
+    }
+    function setSleepMinutes(minutes) {
+      const ok = SLEEP_OPTIONS.some((o) => o.id === minutes);
+      if (!ok || state.sleepMinutes === minutes) return;
+      patchUi({ sleepMinutes: minutes });
+    }
+    function setPreviewExpression(expression) {
+      patchUi({ previewExpression: expression });
+    }
+    function setPreviewShape(shape) {
+      patchUi({ previewShape: shape });
+    }
+    function setPreviewColor(color) {
+      patchUi({ previewColor: color });
+    }
+    function subscribe(fn) {
+      subs.add(fn);
+      return () => {
+        subs.delete(fn);
+      };
+    }
+    function useUi(key4) {
+      return (0, import_react.useSyncExternalStore)(subscribe, () => state[key4]);
+    }
+
+    // plugin/src/client/Bot.tsx
+    var import_react2 = require("react");
+
+    // plugin/src/client/visualSignals.ts
+    function selectVisualState(base, interaction, waking = false) {
+      if (base === "turntable" || base === "alerting" || base === "failed" || base === "blocked") return base;
+      if (interaction === "dragging") return "dragging";
+      return waking ? "waking" : base;
+    }
+    function shouldWake(previous, next) {
+      return previous === "sleeping" && !["sleeping", "turntable", "alerting", "failed", "blocked", "spawning"].includes(next);
     }
 
     // plugin/src/official/vendor/grok-bot-1.0.1.js
@@ -4145,22 +4595,22 @@ window.__ModuleLoader__.load({
     var import_jsx_runtime = require("react/jsx-runtime");
     var uidSeed = 0;
     function Bot({ state: state2, activity, instanceKey, look: look2, frozenAt, paper = "#ffffff", ink, follow = false, fps, interaction }) {
-      const host = (0, import_react.useRef)(null);
-      const uid = (0, import_react.useRef)("");
+      const host = (0, import_react2.useRef)(null);
+      const uid = (0, import_react2.useRef)("");
       if (!uid.current) uid.current = `official-bot-${(uidSeed++).toString(36)}`;
-      const controller = (0, import_react.useRef)(null);
-      const previousState = (0, import_react.useRef)(null);
+      const controller = (0, import_react2.useRef)(null);
+      const previousState = (0, import_react2.useRef)(null);
       const baseState = activity ? officialStateForActivity(activity) : resolveOfficialState(state2);
-      const wakeFrom = (0, import_react.useRef)(null);
-      const [waking, setWaking] = (0, import_react.useState)(false);
-      (0, import_react.useEffect)(() => {
+      const wakeFrom = (0, import_react2.useRef)(null);
+      const [waking, setWaking] = (0, import_react2.useState)(false);
+      (0, import_react2.useEffect)(() => {
         const previous = wakeFrom.current;
         wakeFrom.current = { key: instanceKey, state: baseState };
         const wake = frozenAt === void 0 && !!activity && previous?.key === instanceKey && shouldWake(previous?.state ?? null, baseState);
         setWaking(wake);
         if (wake) {
-          const timer = window.setTimeout(() => setWaking(false), 1600);
-          return () => window.clearTimeout(timer);
+          const timer3 = window.setTimeout(() => setWaking(false), 1600);
+          return () => window.clearTimeout(timer3);
         }
       }, [baseState, instanceKey, frozenAt !== void 0, !!activity]);
       const selected = selectVisualState(baseState, interaction, waking && frozenAt === void 0);
@@ -4168,9 +4618,9 @@ window.__ModuleLoader__.load({
       const expression = resolveOfficialExpression(look2.expression);
       const paint = ink ?? officialInk(look2.color);
       const options = { id: uid.current, seed: instanceKey ?? uid.current, state: selected, body, expression, ink: paint, paper, size: look2.size, fps, follow };
-      const latest = (0, import_react.useRef)(options);
+      const latest = (0, import_react2.useRef)(options);
       latest.current = options;
-      (0, import_react.useEffect)(() => {
+      (0, import_react2.useEffect)(() => {
         if (!host.current) return;
         const node = host.current;
         if (frozenAt !== void 0) {
@@ -4191,7 +4641,7 @@ window.__ModuleLoader__.load({
           node.replaceChildren();
         };
       }, [frozenAt !== void 0, instanceKey]);
-      (0, import_react.useEffect)(() => {
+      (0, import_react2.useEffect)(() => {
         if (frozenAt !== void 0) {
           if (host.current) host.current.innerHTML = frozenOfficialSvg(latest.current, frozenAt);
           return;
@@ -4208,43 +4658,779 @@ window.__ModuleLoader__.load({
       return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { ref: host, role: "img", "aria-label": "agent 头像", "data-state": selected, "data-engine": "grok-bot-1.0.1", style: { display: "block", width: look2.size, height: look2.size, overflow: "visible" } });
     }
 
-    // plugin/src/client/BalancedChips.tsx
-    var import_react2 = require("react");
+    // plugin/src/client/Daily.tsx
     var import_jsx_runtime2 = require("react/jsx-runtime");
+    var bodies = "blob leaf gem capsule heart cylinder cloud egg sparkle arch bean clover hex teardrop tablet star pebble shield flower square dome crystal squircle house wedge".split(" ");
+    var colors = "blue brown magenta cyan orange violet gray green red black yellow".split(" ");
+    var key = "dsh-agents-bot:daily-v1";
+    var dayMs = 864e5;
+    function localDay() {
+      const date = /* @__PURE__ */ new Date();
+      return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / dayMs;
+    }
+    var start = Date.UTC(2026, 0, 1) / dayMs;
+    var mod = (n, d) => (n % d + d) % d;
+    function pair(day) {
+      return { shape: bodies[mod(day - start, bodies.length)], color: colors[mod(day - start, colors.length)] };
+    }
+    var flags = { shape: false, color: false };
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      flags = { shape: saved.shape === true, color: saved.color === true };
+    } catch {
+    }
+    var snapshot = { ...flags, day: localDay() };
+    var listeners = /* @__PURE__ */ new Set();
+    var timer;
+    function update() {
+      const day = localDay();
+      if (day !== snapshot.day || flags.shape !== snapshot.shape || flags.color !== snapshot.color) {
+        snapshot = { ...flags, day };
+        for (const notify of listeners) notify();
+      }
+      window.clearTimeout(timer);
+      if (listeners.size) {
+        const next = /* @__PURE__ */ new Date();
+        next.setHours(24, 0, 0, 0);
+        timer = window.setTimeout(update, Math.max(10, Math.min(6e4, next.getTime() - Date.now() + 5)));
+      }
+    }
+    function subscribe2(fn) {
+      listeners.add(fn);
+      if (listeners.size === 1) {
+        window.addEventListener("focus", update);
+        window.addEventListener("pageshow", update);
+        document.addEventListener("visibilitychange", update);
+        update();
+      }
+      return () => {
+        listeners.delete(fn);
+        if (!listeners.size) {
+          clearTimeout(timer);
+          window.removeEventListener("focus", update);
+          window.removeEventListener("pageshow", update);
+          document.removeEventListener("visibilitychange", update);
+        }
+      };
+    }
+    function setDaily(k, on) {
+      flags = { ...flags, [k]: on };
+      try {
+        localStorage.setItem(key, JSON.stringify(flags));
+      } catch {
+      }
+      update();
+    }
+    var useDaily = () => (0, import_react3.useSyncExternalStore)(subscribe2, () => snapshot, () => snapshot);
+    function useDailyLook() {
+      const base = useUi("look"), s = useDaily();
+      return (0, import_react3.useMemo)(() => {
+        const today = pair(s.day);
+        return { ...base, shape: s.shape ? today.shape : base.shape, color: s.color ? today.color : base.color };
+      }, [base, s]);
+    }
+    var fmt = (day) => new Date(day * dayMs).toISOString().slice(0, 10).replaceAll("-", ".");
+    function Daily() {
+      const s = useDaily(), base = useUi("look"), [page, go2] = (0, import_react3.useState)(0), [expanded, expand] = (0, import_react3.useState)(false);
+      const active = s.shape || s.color;
+      const length = s.shape && !s.color ? 25 : s.color && !s.shape ? 11 : 275;
+      const last = Math.ceil(length / 11) - 1;
+      const index = Math.min(last, page);
+      function at(d) {
+        const p = pair(s.day + d);
+        return { ...base, shape: s.shape || !active ? p.shape : resolveOfficialShape(base.shape), color: s.color || !active ? p.color : base.color };
+      }
+      const today = at(0);
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "daily", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "daytog", children: ["shape", "color"].map((k) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", "aria-pressed": s[k], onClick: () => {
+          go2(0);
+          setDaily(k, !s[k]);
+        }, children: [
+          k === "shape" ? "每天换身材" : "每天换颜色",
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {})
+        ] }, k)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dayline", children: [
+          active ? "今天 · " + SHAPE_OPTIONS[today.shape] + " / " + COLOR_OPTIONS[today.color] + "色" : "当前使用手动搭配",
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", "aria-expanded": expanded, onClick: () => expand(!expanded), children: [
+            expanded ? "收起" : "轮换表",
+            " ",
+            expanded ? "−" : "＋"
+          ] })
+        ] }),
+        expanded && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "daytable", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+            active ? "当前轮换" : "双开预览",
+            " · ",
+            length,
+            " 天一轮"
+          ] }),
+          Array.from({ length: Math.min(11, length - index * 11) }, (_, n) => {
+            const d = index * 11 + n, look2 = at(d);
+            return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dayrow", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Bot, { look: { ...look2, size: 40 }, state: "idle", frozenAt: 0.7, paper: "#ffffff" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("time", { children: [
+                fmt(s.day + d),
+                d === 0 ? " 今天" : d === 1 ? " 明天" : ""
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: SHAPE_OPTIONS[look2.shape] }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("em", { style: { background: inkOf(look2.color) } }),
+                COLOR_OPTIONS[look2.color]
+              ] })
+            ] }, s.day + d);
+          }),
+          last > 0 && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "daynav", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { disabled: index === 0, onClick: () => go2(index - 1), children: "上一页" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { onClick: () => go2(0), children: [
+              index + 1,
+              " / ",
+              last + 1
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { disabled: index === last, onClick: () => go2(index + 1), children: "下一页" })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: "按本地日期零点换装。手选身形或颜色会关闭对应轮换。" })
+      ] });
+    }
+
+    // plugin/src/client/Heights.tsx
+    var import_react4 = require("react");
+    var import_jsx_runtime3 = require("react/jsx-runtime");
+    var key2 = "grokbot-height-v1";
+    var labels = ["停靠", "悬浮", "下沉"];
+    var valid = (h) => Number.isFinite(h) && h >= 0.1 && h <= 8760;
+    var prefs = { mode: 0, auto: false, hours: 1, start: Date.now() };
+    try {
+      const p = JSON.parse(localStorage.getItem(key2) || "{}");
+      if ([0, 1, 2].includes(p.mode) && Number.isFinite(p.hours) && p.hours >= 0.01 && p.hours <= 8760 && Number.isFinite(p.start)) prefs = { ...p, hours: Math.max(0.1, Math.round(p.hours * 10) / 10), auto: p.auto === true };
+    } catch {
+    }
+    var listeners2 = /* @__PURE__ */ new Set();
+    var timer2;
+    var view = prefs;
+    function refresh() {
+      clearTimeout(timer2);
+      const ms2 = Math.round(prefs.hours * 10) * 36e4, elapsed = Math.max(0, Date.now() - prefs.start);
+      const mode = prefs.auto ? (prefs.mode + Math.floor(elapsed / ms2)) % 3 : prefs.mode;
+      if (view.mode !== mode || view.auto !== prefs.auto || view.hours !== prefs.hours) {
+        view = { ...prefs, mode };
+        listeners2.forEach((f) => f());
+      }
+      if (prefs.auto && listeners2.size) timer2 = window.setTimeout(refresh, Math.min(6e4, ms2 - elapsed % ms2 + 5));
+    }
+    function change(patch) {
+      prefs = { ...view, ...patch, start: Date.now() };
+      try {
+        localStorage.setItem(key2, JSON.stringify(prefs));
+      } catch {
+      }
+      refresh();
+    }
+    function subscribe3(f) {
+      listeners2.add(f);
+      if (listeners2.size === 1) {
+        window.addEventListener("focus", refresh);
+        window.addEventListener("pageshow", refresh);
+        document.addEventListener("visibilitychange", refresh);
+        refresh();
+      }
+      return () => {
+        listeners2.delete(f);
+        if (!listeners2.size) {
+          clearTimeout(timer2);
+          window.removeEventListener("focus", refresh);
+          window.removeEventListener("pageshow", refresh);
+          document.removeEventListener("visibilitychange", refresh);
+        }
+      };
+    }
+    refresh();
+    var useHeight = () => (0, import_react4.useSyncExternalStore)(subscribe3, () => view, () => view);
+    function Segments({ name, items, index, select }) {
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { role: "group", "aria-label": name, className: "segments", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", style: { transform: "translateX(" + index * 100 + "%)" } }),
+        items.map((label, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", "aria-pressed": index === i, onClick: () => select(i), children: label }, label))
+      ] });
+    }
+    function Heights() {
+      const { mode, auto, hours } = useHeight();
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "heights", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Segments, { name: "停靠方式", items: labels, index: mode, select: (i) => change({ mode: i }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "cycle", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", role: "switch", "aria-checked": auto, onClick: () => change({ auto: !auto }), children: [
+            "自动变化",
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", {})
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Stepper, { hours })
+        ] })
+      ] });
+    }
+    var reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function Digit({ digit, value: value2 }) {
+      const strip = (0, import_react4.useRef)(null), last = (0, import_react4.useRef)({ digit, value: value2 });
+      (0, import_react4.useLayoutEffect)(() => {
+        const el2 = strip.current, old = last.current;
+        last.current = { digit, value: value2 };
+        if (old.digit === digit || reduced()) return;
+        const rising = value2 > old.value;
+        const from = old.digit + 10 + (rising && old.digit > digit ? -10 : !rising && old.digit < digit ? 10 : 0);
+        const offset = (n) => ({ transform: "translateY(" + -100 * n + "%)" });
+        const motion = el2.animate([offset(from), offset(10 + digit)], { duration: 420, easing: "cubic-bezier(.25,1.35,.45,1)" });
+        return () => motion.cancel();
+      }, [digit, value2]);
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "g-reel", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { ref: strip, style: { transform: "translateY(" + -100 * (10 + digit) + "%)" }, children: Array.from({ length: 30 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: i % 10 }, i)) }) });
+    }
+    function Stepper({ hours }) {
+      const [draft, set] = (0, import_react4.useState)(null);
+      const timer3 = (0, import_react4.useRef)(), box = (0, import_react4.useRef)(null), skip = (0, import_react4.useRef)(false);
+      const value2 = Math.round(hours * 10), text = hours.toFixed(1);
+      function stop() {
+        clearTimeout(timer3.current);
+        timer3.current = void 0;
+      }
+      (0, import_react4.useEffect)(() => {
+        window.addEventListener("blur", stop);
+        return () => {
+          stop();
+          window.removeEventListener("blur", stop);
+        };
+      }, []);
+      function step(delta) {
+        const current = Math.round(prefs.hours * 10);
+        const next = Math.min(87600, Math.max(1, current + delta));
+        if (next === current) {
+          stop();
+          const x = delta > 0 ? 4 : -4;
+          if (!reduced()) box.current?.animate([{ translate: "0" }, { translate: x + "px" }, { translate: -x / 2 + "px" }, { translate: "0" }], { duration: 300, easing: "ease-out" });
+          return false;
+        }
+        change({ hours: next / 10 });
+        return true;
+      }
+      function button(d) {
+        return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "button",
+          {
+            type: "button",
+            "aria-label": d > 0 ? "增加 0.1 小时" : "减少 0.1 小时",
+            "aria-disabled": d > 0 ? value2 === 87600 : value2 === 1,
+            onPointerDown: (e) => {
+              if (e.button !== 0 || !e.isPrimary) return;
+              stop();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              if (!step(d)) return;
+              let interval = 140;
+              function tick() {
+                if (step(d)) {
+                  interval = Math.max(45, interval * 0.86);
+                  timer3.current = window.setTimeout(tick, interval);
+                }
+              }
+              timer3.current = window.setTimeout(tick, 420);
+            },
+            onClick: (e) => {
+              if (e.detail === 0) step(d);
+            },
+            onLostPointerCapture: stop,
+            onPointerUp: stop,
+            onPointerCancel: stop,
+            onContextMenu: (e) => e.preventDefault(),
+            children: d > 0 ? "+" : "−"
+          }
+        );
+      }
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "g-interval", children: [
+        "每",
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "g-step", children: [
+          button(-1),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ref: box, className: "g-value", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { "aria-hidden": "true", style: { visibility: draft === null ? "visible" : "hidden", display: "flex" }, children: [...text].map((c, i) => c === "." ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "." }, "dot") : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Digit, { digit: +c, value: value2 }, text.length - i)) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "input",
+              {
+                type: "text",
+                inputMode: "decimal",
+                role: "spinbutton",
+                "aria-label": "切换间隔（小时）",
+                "aria-valuemin": 0.1,
+                "aria-valuemax": 8760,
+                "aria-valuenow": hours,
+                "aria-valuetext": hours + " 小时",
+                value: draft ?? text,
+                onFocus: (e) => e.currentTarget.select(),
+                onClick: (e) => {
+                  if (draft === null) {
+                    set(text);
+                    e.currentTarget.select();
+                  }
+                },
+                onChange: (e) => set(e.target.value.replace(/[,，。]/g, ".")),
+                onBlur: () => {
+                  const n = Number(draft);
+                  if (!skip.current && valid(n) && Math.round(n * 10) !== value2) change({ hours: Math.round(n * 10) / 10 });
+                  skip.current = false;
+                  set(null);
+                },
+                onKeyDown: (e) => {
+                  if (e.key === "Enter" || e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    skip.current = e.key === "Escape";
+                    e.currentTarget.blur();
+                    return;
+                  }
+                  const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10, Home: -87600, End: 87600 };
+                  if (Object.hasOwn(d, e.key)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    set(null);
+                    step(d[e.key]);
+                    e.currentTarget.select();
+                  }
+                },
+                "data-editing": draft !== null
+              }
+            )
+          ] }),
+          button(1)
+        ] }),
+        "小时"
+      ] });
+    }
+
+    // plugin/src/client/dockPreferences.tsx
+    var import_react5 = require("react");
+    var import_jsx_runtime4 = require("react/jsx-runtime");
+    var key3 = "dsh-agents-bot:dock-v1";
+    var positions = { left: "靠左", center: "居中", right: "靠右" };
+    var value = { side: "left", enabled: true, wardrobe: false };
+    try {
+      const saved = JSON.parse(localStorage.getItem(key3) || "{}");
+      if (Object.hasOwn(positions, saved.side)) value.side = saved.side;
+      value.enabled = saved.enabled !== false;
+    } catch {
+    }
+    var listeners3 = /* @__PURE__ */ new Set();
+    function subscribe4(fn) {
+      listeners3.add(fn);
+      return () => {
+        listeners3.delete(fn);
+      };
+    }
+    function useDock() {
+      return (0, import_react5.useSyncExternalStore)(subscribe4, () => value);
+    }
+    function setDock(patch) {
+      value = { ...value, ...patch };
+      if (!value.enabled || !value.wardrobe) value.preview = void 0;
+      try {
+        localStorage.setItem(key3, JSON.stringify({ enabled: value.enabled, side: value.side }));
+      } catch {
+      }
+      for (const fn of listeners3) fn();
+    }
+    function Position() {
+      const dock = useDock();
+      const sides = Object.keys(positions);
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Segments, { name: "水平位置", items: Object.values(positions), index: sides.indexOf(dock.side), select: (i) => setDock({ side: sides[i], enabled: true }) });
+    }
+    function DockControls() {
+      const dock = useDock();
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "davs-section", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "davs-title", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "master", children: [
+          "对话伴侣",
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { type: "checkbox", checked: dock.enabled, onChange: (e) => setDock({ enabled: e.target.checked }) })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Position, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Heights, {})
+      ] });
+    }
+
+    // plugin/src/client/BalancedChips.tsx
+    var import_react6 = require("react");
+    var import_jsx_runtime5 = require("react/jsx-runtime");
     function BalancedChips({ count, children, className = "davs-balanced-chips" }) {
-      const ref = (0, import_react2.useRef)(null);
-      const [rows, setRows] = (0, import_react2.useState)(count > 13 ? 2 : 1);
-      (0, import_react2.useEffect)(() => {
+      const ref = (0, import_react6.useRef)(null);
+      const [rows, setRows] = (0, import_react6.useState)(count > 13 ? 2 : 1);
+      (0, import_react6.useEffect)(() => {
         const node = ref.current;
         if (!node) return;
-        const update = () => {
+        const update2 = () => {
           if (node.clientWidth <= 0) return;
           const capacity = Math.max(1, Math.floor((node.clientWidth + 5) / 53));
           const columns2 = count > 13 ? Math.min(Math.ceil(count / 2), capacity) : capacity;
           setRows(Math.max(1, Math.ceil(count / columns2)));
         };
-        const observer = new ResizeObserver(update);
+        const observer = new ResizeObserver(update2);
         observer.observe(node);
-        update();
+        update2();
         return () => observer.disconnect();
       }, [count]);
-      const items = import_react2.Children.toArray(children);
-      const base2 = Math.floor(count / rows), extra = count % rows;
+      const items = import_react6.Children.toArray(children);
+      const base = Math.floor(count / rows), extra = count % rows;
       const columns = Math.ceil(count / rows);
       let offset = 0;
-      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { ref, className, style: { display: "flex", flexDirection: "column", gap: 5, minWidth: 0, width: "100%" }, children: Array.from({ length: Math.min(rows, count) }, (_, index) => {
-        const length = base2 + (index < extra ? 1 : 0);
+      return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { ref, className, style: { display: "flex", flexDirection: "column", gap: 5, minWidth: 0, width: "100%" }, children: Array.from({ length: Math.min(rows, count) }, (_, index) => {
+        const length = base + (index < extra ? 1 : 0);
         const row2 = items.slice(offset, offset + length);
         offset += length;
-        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dav-balanced-row", style: { display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, maxWidth: columns * 64 + (columns - 1) * 5 }, children: row2 }, index);
+        return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "dav-balanced-row", style: { display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, maxWidth: columns * 64 + (columns - 1) * 5 }, children: row2 }, index);
       }) });
     }
 
+    // plugin/src/client/Wardrobe.tsx
+    var import_jsx_runtime6 = require("react/jsx-runtime");
+    function Wardrobe() {
+      const { preview, enabled } = useDock();
+      const fps = useUi("fps"), sleepMinutes = useUi("sleepMinutes");
+      const labels2 = { Lifecycle: "活动状态", Reactions: "情绪反应", Morphs: "变形特效", Product: "产品动作", Brand: "品牌展示" };
+      return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DockControls, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Outfit, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "davs-section davs-state-browser", "aria-label": "姿态展示", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "preview-title", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "姿态展示" }),
+            preview && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "davs-chip", onClick: () => setDock({ preview: void 0 }), children: "恢复跟随" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "davs-desc", children: enabled ? "点击预览，再点一次或关闭衣橱即可恢复。" : "开启对话伴侣后可预览动作。" }),
+          OFFICIAL_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "davs-state-group", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: labels2[group.id] }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: group.states.length, children: group.states.map((id2) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { disabled: !enabled, type: "button", "data-preview-state": id2, "aria-pressed": preview === id2, title: id2, className: "davs-chip" + (preview === id2 ? " is-on" : ""), onClick: () => setDock({ preview: preview === id2 ? void 0 : id2 }), children: OFFICIAL_STATES.find((item) => item.id === id2)?.label ?? id2 }, id2)) })
+          ] }, group.id))
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("details", { className: "davs-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("summary", { children: "休眠与帧率" }),
+          "    ",
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs-section", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "休眠" }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: SLEEP_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${sleepMinutes === o.id ? " is-on" : ""}`, onClick: () => setSleepMinutes(o.id), children: o.label }, o.id)) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs-section", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "帧率" }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: FPS_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${fps === o.id ? " is-on" : ""}`, onClick: () => setFps(o.id), children: o.label }, o.id)) })
+          ] })
+        ] })
+      ] });
+    }
+    function Outfit() {
+      const base = useUi("look"), look2 = useDailyLook();
+      return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs-section", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "外观" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Daily, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: "身形" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: Object.keys(SHAPE_OPTIONS).length, children: Object.entries(SHAPE_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${resolveOfficialShape(look2.shape) === id2 ? " is-on" : ""}`, onClick: () => {
+          setDaily("shape", false);
+          setLook(void 0, { ...base, shape: id2 });
+          setPreviewShape(null);
+        }, children: label }, id2)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: "颜色" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: Object.entries(COLOR_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { className: `davs-chip${look2.color === id2 ? " is-on" : ""}`, onClick: () => {
+          setDaily("color", false);
+          setLook(void 0, { ...base, color: id2 });
+          setPreviewColor(null);
+        }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("i", { className: "color-dot", style: { background: inkOf(id2) } }),
+          label
+        ] }, id2)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: "默认表情" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: Object.keys(EXPRESSION_OPTIONS).length, children: Object.entries(EXPRESSION_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${resolveOfficialExpression(look2.expression) === id2 ? " is-on" : ""}`, onClick: () => {
+          setLook(void 0, { ...base, expression: id2 });
+          setPreviewExpression(null);
+        }, children: label }, id2)) })
+      ] });
+    }
+
+    // plugin/src/client/Closet.tsx
+    var import_jsx_runtime7 = require("react/jsx-runtime");
+    var resize;
+    function bindClosetWidth(fn) {
+      resize = fn;
+    }
+    function Closet() {
+      const ref = (0, import_react7.useRef)(null);
+      (0, import_react7.useLayoutEffect)(() => {
+        const node = ref.current;
+        const panel = node.closest("[data-sidebar-right-panel]");
+        let previous = 0;
+        function restore() {
+          if (previous > 300 && panel && Math.abs(panel.getBoundingClientRect().width - 300) < 2) resize?.(previous);
+          previous = 0;
+        }
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) {
+            restore();
+            setDock({ preview: void 0 });
+            return;
+          }
+          if (!panel || panel.closest("[data-rightbar-fullscreen=true]") || node.closest("[data-dockkit-float]") || panel.querySelectorAll("[data-dockkit-pane]").length > 1) return;
+          previous = parseFloat(panel.style.getPropertyValue("--dsh-sidebar-right-panel-width")) || panel.getBoundingClientRect().width;
+          if (previous > 300) resize?.(300);
+        });
+        observer.observe(node);
+        setDock({ wardrobe: true });
+        return () => {
+          observer.disconnect();
+          restore();
+          setDock({ wardrobe: false });
+        };
+      }, []);
+      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref, className: "grok-closet", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Wardrobe, {}) });
+    }
+
+    // plugin/src/client/GuideIcon.tsx
+    var import_jsx_runtime8 = require("react/jsx-runtime");
+    var FILL = 1.58;
+    var ICON_LOOK = { ...DEFAULT_LOOK, expression: "attentif" };
+    function GuideIcon({ size = 22, className }) {
+      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        "span",
+        {
+          className,
+          style: {
+            display: "grid",
+            placeItems: "center",
+            width: size,
+            height: size,
+            overflow: "hidden"
+          },
+          children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            "span",
+            {
+              style: {
+                width: size,
+                height: size,
+                display: "grid",
+                placeItems: "center",
+                // 图标一律用宿主的文字色，不读外观配色
+                color: "currentColor"
+              },
+              children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { display: "block", transform: `scale(${FILL})`, transformOrigin: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+                Bot,
+                {
+                  state: "idle",
+                  look: { ...ICON_LOOK, size },
+                  paper: "transparent",
+                  ink: "currentColor",
+                  frozenAt: 0.9
+                }
+              ) })
+            }
+          )
+        }
+      );
+    }
+
+    // plugin/src/client/Companion.tsx
+    var import_react13 = require("react");
+
+    // plugin/src/client/agents.ts
+    function activeSessionOf(list) {
+      const snapshot3 = list;
+      if (!snapshot3?.byId || !Array.isArray(snapshot3.ids)) return void 0;
+      const inIds = new Set(snapshot3.ids);
+      for (const id2 of snapshot3.ids) {
+        const row2 = snapshot3.byId[id2];
+        if (!row2 || isRealChild(row2, id2, inIds)) continue;
+        if ((row2.retainedBy?.mainView ?? 0) > 0) return id2;
+      }
+      return void 0;
+    }
+    function avatarProjectionOf(list, id2) {
+      const raw = list?.projectionsBySession?.[id2]?.values?.agentsBot;
+      if (!raw || typeof raw !== "object") return void 0;
+      const v = raw;
+      const tool = v.tool;
+      const tools = v.tools;
+      const bg2 = v.bg;
+      const compacting = v.compacting;
+      const errorAt = v.errorAt;
+      if (tool !== null && typeof tool !== "string") return void 0;
+      if (typeof tools !== "number" || !Number.isFinite(tools)) return void 0;
+      if (typeof bg2 !== "number" || !Number.isFinite(bg2)) return void 0;
+      if (typeof compacting !== "boolean") return void 0;
+      if (typeof errorAt !== "number" || !Number.isFinite(errorAt)) return void 0;
+      if (v.errorKind !== void 0 && v.errorKind !== null && v.errorKind !== "http" && v.errorKind !== "provider") return void 0;
+      return { tool, tools, bg: bg2, compacting, errorAt, errorKind: v.errorKind };
+    }
+    function isRealChild(row2, id2, inIds) {
+      if (row2?.parentId === void 0) return false;
+      if (row2.origin === "subagent") return true;
+      if (row2.origin === void 0) return !inIds.has(id2);
+      return false;
+    }
+
+    // plugin/src/client/useLiveSignals.ts
+    var import_react8 = require("react");
+
+    // plugin/src/client/liveSignals.ts
+    var recentSystemErrors = /* @__PURE__ */ new Map();
+    var systemErrorListeners = /* @__PURE__ */ new Set();
+    function bindSystemErrorRemote(remote) {
+      if (typeof remote?.$on !== "function") return () => {
+      };
+      const stop = remote.$on("api-session/error", (id2, message) => {
+        if (typeof id2 !== "string" || !id2 || typeof message !== "string" || !message.trim()) return;
+        for (const listener of systemErrorListeners) listener(id2);
+      });
+      return () => {
+        stop?.();
+        recentSystemErrors.clear();
+      };
+    }
+    function reduceLiveSignal(previous, change2, now) {
+      if (!change2 || change2.kind === "prepend") return previous;
+      if (change2.kind === "settle-assistant") return !previous?.attempt || previous.attempt === change2.attemptId ? void 0 : previous;
+      let next = change2.kind === "replace" ? void 0 : previous;
+      for (const entry of change2.entries ?? []) {
+        const event = entry?.event;
+        if (!event) continue;
+        if (event.type === "assistant/live-chunk" && entry.type === "transient") {
+          const chunk = event.data?.chunk;
+          const attempt = event.data?.attemptId;
+          if (typeof attempt !== "string" || !Number.isFinite(event.time) || now - event.time > 3e4 || event.time > now + 1e3) continue;
+          if (next?.attempt !== attempt) next = void 0;
+          let phase;
+          if (chunk?.type === "text-delta" || chunk?.type === "block-start" && chunk.blockType === "text") phase = "streaming";
+          if (chunk?.type === "reasoning-delta" || chunk?.type === "tool-call-delta" || chunk?.type === "block-start" && ["reasoning", "tool-call"].includes(chunk.blockType)) phase = "thinking";
+          if (chunk?.type === "finish") {
+            next = void 0;
+            continue;
+          }
+          if (phase) next = { phase, at: event.time, attempt };
+        } else if (["assistant/message", "assistant/attempt", "step/end", "turn/end", "tool/call", "compaction/start"].includes(event.type)) next = void 0;
+        else if (change2.kind === "append" && event.type === "user/message" && Number.isFinite(event.time) && Math.abs(now - event.time) < 2e3) next = { phase: "receiving", at: event.time };
+      }
+      return next;
+    }
+    function effectiveLivePhase(signal, now) {
+      if (!signal || now < signal.at - 1e3 || now - signal.at > (signal.attempt ? 3e4 : 1400)) return void 0;
+      return signal.phase;
+    }
+    function watchLiveSignals(service, ids, publish, clock = Date.now, onDelta) {
+      const targets = [...new Set(ids)].slice(0, 9);
+      const feeds = /* @__PURE__ */ new Map();
+      const errors = /* @__PURE__ */ new Map();
+      for (const id2 of targets) {
+        const at = recentSystemErrors.get(id2);
+        if (at !== void 0 && clock() >= at && clock() - at < 15e3) errors.set(id2, at);
+      }
+      let last = /* @__PURE__ */ new Map(), closed = false;
+      const emit2 = () => {
+        if (closed) return;
+        const next = /* @__PURE__ */ new Map();
+        for (const [id2, feed] of feeds) {
+          const phase = effectiveLivePhase(feed.signal, clock());
+          if (phase) next.set(id2, phase);
+        }
+        for (const [id2, at] of errors) {
+          if (clock() < at || clock() - at >= 15e3) errors.delete(id2);
+          else next.set(id2, "system-error");
+        }
+        if (next.size === last.size && [...next].every(([id2, phase]) => last.get(id2) === phase)) return;
+        last = next;
+        publish(next);
+      };
+      const reconcile = () => {
+        if (closed) return;
+        for (const id2 of targets) {
+          const source = service()?.binding(id2)?.eventSource;
+          const old = feeds.get(id2);
+          if (old?.source === source) continue;
+          if (old) {
+            onDelta?.(id2, { kind: "replace" });
+            errors.delete(id2);
+            recentSystemErrors.delete(id2);
+          }
+          old?.stop();
+          feeds.delete(id2);
+          if (!source || typeof source.subscribe !== "function" || typeof source.getSnapshot !== "function") continue;
+          const feed = { source, stop: () => {
+          }, signal: void 0 };
+          feeds.set(id2, feed);
+          const read = () => {
+            const change2 = source.getSnapshot().change;
+            onDelta?.(id2, change2);
+            const at = errors.get(id2);
+            if (change2?.kind === "replace") {
+              errors.delete(id2);
+              recentSystemErrors.delete(id2);
+            }
+            if (at !== void 0 && (change2?.entries ?? []).some((entry) => entry.event?.time >= at && ["user/message", "assistant/attempt", "turn/end"].includes(entry.event?.type))) {
+              errors.delete(id2);
+              recentSystemErrors.delete(id2);
+            }
+            feed.signal = reduceLiveSignal(feed.signal, change2, clock());
+            emit2();
+          };
+          feed.stop = source.subscribe(read);
+          feed.signal = reduceLiveSignal(void 0, { kind: "replace", entries: source.getSnapshot().entries }, clock());
+        }
+        emit2();
+      };
+      const receiveError = (id2) => {
+        if (!closed && targets.includes(id2)) {
+          errors.set(id2, clock());
+          recentSystemErrors.delete(id2);
+          recentSystemErrors.set(id2, clock());
+          if (recentSystemErrors.size > 32) recentSystemErrors.delete(recentSystemErrors.keys().next().value);
+          emit2();
+        }
+      };
+      systemErrorListeners.add(receiveError);
+      reconcile();
+      return { reconcile, dispose() {
+        closed = true;
+        systemErrorListeners.delete(receiveError);
+        errors.clear();
+        for (const feed of feeds.values()) feed.stop();
+        feeds.clear();
+      } };
+    }
+
+    // plugin/src/client/useLiveSignals.ts
+    var sessions;
+    function bindSignalSessions(service) {
+      sessions = service;
+      return () => {
+        if (sessions === service) sessions = void 0;
+      };
+    }
+    function useLiveSignals(ids, onDelta) {
+      const key4 = JSON.stringify(ids.slice(0, 9));
+      const [phases, setPhases] = (0, import_react8.useState)(/* @__PURE__ */ new Map());
+      (0, import_react8.useEffect)(() => {
+        setPhases(/* @__PURE__ */ new Map());
+        const watcher = watchLiveSignals(() => sessions, JSON.parse(key4), setPhases, Date.now, onDelta);
+        const timer3 = window.setInterval(watcher.reconcile, 500);
+        return () => {
+          window.clearInterval(timer3);
+          watcher.dispose();
+        };
+      }, [key4, onDelta]);
+      return phases;
+    }
+
+    // plugin/src/client/mainOverlayMode.ts
+    var import_react9 = require("react");
+    var navigate;
+    function setSidebarNavigator(fn) {
+      navigate = fn;
+    }
+    function openWardrobeTab() {
+      if (!navigate) return false;
+      try {
+        navigate("agentsBot");
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     // plugin/src/client/MainAnimationLayer.tsx
-    var import_react4 = require("react");
+    var import_react11 = require("react");
 
     // plugin/src/client/IsolatedGrid.tsx
-    var import_react3 = require("react");
+    var import_react10 = require("react");
 
     // plugin/src/isolation/protocol.mjs
     var ACTIVITY = Object.freeze(["idle", "thinking", "streaming", "sending", "receiving", "working", "awaiting", "reading", "searching", "running", "writing", "compacting", "background", "waiting", "done", "error", "warning", "system_error", "spawning", "sleep"]);
@@ -4269,18 +5455,18 @@ window.__ModuleLoader__.load({
     var layer = (x) => exact(x, ["items"]) && Array.isArray(x.items) && x.items.length >= 1 && x.items.length <= 3 && x.items.every(layerItem) && new Set(x.items.map((i) => i.id)).size === x.items.length;
     var ui2 = (x) => obj(x) && Object.keys(x).every((k) => ["fps", "dwellMs", "rotation", "cols", "rows", "canvas", "layer"].includes(k)) && ["fps", "dwellMs", "rotation", "cols", "rows"].every((k) => owns(x, k)) && (!owns(x, "canvas") || canvas(x.canvas)) && (!owns(x, "layer") || layer(x.layer)) && [45, 60, 90, 120].includes(x.fps) && [0, 1200, 1600, 3e3].includes(x.dwellMs) && integer(x.cols, 1, 3) && integer(x.rows, 1, 3) && exact(x.rotation, ACTIVITY) && ACTIVITY.every((a) => rotation(x.rotation[a]));
     var row = (x) => exact(x, ["id", "name", "activity", "changedAt", "isChild", "childCount", "look", "pose"]) && token(x.id) && (x.name === "当前会话" || /^监控 [2-9]$/.test(x.name)) && ACTIVITY.includes(x.activity) && integer(x.changedAt, 0, 864e13) && typeof x.isChild === "boolean" && integer(x.childCount, 0, 999) && typeof x.pose === "boolean" && look(x.look);
-    var snapshot = (x) => exact(x, ["v", "kind", "nonce", "epoch", "seq", "sentAt", "rows", "ui"]) && x.v === 1 && x.kind === "SNAPSHOT" && token(x.nonce) && token(x.epoch) && integer(x.seq, 1, Number.MAX_SAFE_INTEGER) && integer(x.sentAt, 0, 864e13) && Array.isArray(x.rows) && x.rows.length >= 1 && x.rows.length <= 9 && x.rows.every(row) && new Set(x.rows.map((r) => r.id)).size === x.rows.length && ui2(x.ui) && x.ui.cols * x.ui.rows >= x.rows.length;
-    function bounded(value) {
+    var snapshot2 = (x) => exact(x, ["v", "kind", "nonce", "epoch", "seq", "sentAt", "rows", "ui"]) && x.v === 1 && x.kind === "SNAPSHOT" && token(x.nonce) && token(x.epoch) && integer(x.seq, 1, Number.MAX_SAFE_INTEGER) && integer(x.sentAt, 0, 864e13) && Array.isArray(x.rows) && x.rows.length >= 1 && x.rows.length <= 9 && x.rows.every(row) && new Set(x.rows.map((r) => r.id)).size === x.rows.length && ui2(x.ui) && x.ui.cols * x.ui.rows >= x.rows.length;
+    function bounded(value2) {
       try {
-        const clone = structuredClone(value), json = JSON.stringify(clone);
+        const clone = structuredClone(value2), json = JSON.stringify(clone);
         return typeof json === "string" && new TextEncoder().encode(json).length <= MAX_BYTES ? clone : null;
       } catch {
         return null;
       }
     }
-    function validateSnapshot(value, now) {
-      const x = bounded(value);
-      return x && snapshot(x) && (!x.ui.layer || x.ui.layer.items.length === x.rows.length && x.ui.layer.items.every((i) => x.rows.some((r) => r.id === i.id))) && integer(now, 0, 864e13) && x.sentAt <= now + MAX_FUTURE_MS && now - x.sentAt <= MAX_AGE_MS ? x : null;
+    function validateSnapshot(value2, now) {
+      const x = bounded(value2);
+      return x && snapshot2(x) && (!x.ui.layer || x.ui.layer.items.length === x.rows.length && x.ui.layer.items.every((i) => x.rows.some((r) => r.id === i.id))) && integer(now, 0, 864e13) && x.sentAt <= now + MAX_FUTURE_MS && now - x.sentAt <= MAX_AGE_MS ? x : null;
     }
     var hello = (x) => exact(x, ["v", "kind"]) && x.v === 1 && x.kind === "HELLO";
     var handshake = (x, kind) => exact(x, ["v", "kind", "nonce", "epoch"]) && x.v === 1 && x.kind === kind && token(x.nonce) && token(x.epoch);
@@ -4385,7 +5571,7 @@ window.__ModuleLoader__.load({
 
     // plugin/src/client/canvasColor.ts
     function labelColorForCanvas(hex) {
-      const linear = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      const linear = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map((value2) => value2 <= 0.04045 ? value2 / 12.92 : ((value2 + 0.055) / 1.055) ** 2.4);
       return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722 > 0.18 ? "#171717" : "#ffffff";
     }
     function canvasColorBehind(element) {
@@ -4397,27 +5583,27 @@ window.__ModuleLoader__.load({
         const match = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(0(?:\.\d+)?|1(?:\.0+)?))?\s*\)$/.exec(css);
         if (!match) continue;
         const red = Number(match[1]), green = Number(match[2]), blue = Number(match[3]), alpha = match[4] === void 0 ? 1 : Number(match[4]);
-        if ([red, green, blue].some((value) => value > 255) || !Number.isFinite(alpha) || alpha < 0 || alpha > 1) continue;
+        if ([red, green, blue].some((value2) => value2 > 255) || !Number.isFinite(alpha) || alpha < 0 || alpha > 1) continue;
         for (const [index, channel] of [red, green, blue].entries()) out[index] = Math.round(channel * alpha + out[index] * (1 - alpha));
       }
-      return "#" + out.map((value) => value.toString(16).padStart(2, "0")).join("");
+      return "#" + out.map((value2) => value2.toString(16).padStart(2, "0")).join("");
     }
 
     // plugin/src/client/IsolatedGrid.tsx
-    var import_jsx_runtime3 = require("react/jsx-runtime");
+    var import_jsx_runtime9 = require("react/jsx-runtime");
     var CHILD_ORIGIN = "http://127.0.0.1:49383";
     var PARENT_ORIGIN = true ? "dsh-app://app" : "dsh-app://app";
     var HEARTBEAT_MS = 3e3;
     var ACK_MAX_AGE_MS = 1e4;
     function StartupPlaceholder({ look: look2 }) {
-      const [animating, setAnimating] = (0, import_react3.useState)(true);
-      (0, import_react3.useEffect)(() => {
-        const timer = setTimeout(() => setAnimating(false), 2400);
-        return () => clearTimeout(timer);
+      const [animating, setAnimating] = (0, import_react10.useState)(true);
+      (0, import_react10.useEffect)(() => {
+        const timer3 = setTimeout(() => setAnimating(false), 2400);
+        return () => clearTimeout(timer3);
       }, []);
       const size = Math.min(110, look2.size);
-      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "davf-isolation-startup", role: "status", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "davf-isolation-startup-portrait", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "davf-isolation-startup", role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "davf-isolation-startup-portrait", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
           Bot,
           {
             state: animating ? "bounce" : "idle",
@@ -4427,20 +5613,20 @@ window.__ModuleLoader__.load({
             paper: "transparent"
           }
         ) }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "davf-isolation-startup-note", children: "正在验证独立画面…" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "davf-isolation-startup-pill", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "davf-isolation-startup-dot", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "davf-isolation-startup-note", children: "正在验证独立画面…" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "davf-isolation-startup-pill", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "davf-isolation-startup-dot", "aria-hidden": "true" }),
           "启动中"
         ] })
       ] });
     }
-    function IsolatedGrid({ snapshot: snapshot2, containerRef, controls, onUnavailable, onConnected }) {
-      const frame = (0, import_react3.useRef)(null);
-      const overlay = !!snapshot2.ui.layer;
-      const latest = (0, import_react3.useRef)(snapshot2);
-      const bridgeRef = (0, import_react3.useRef)(null);
-      const [ready, setReady] = (0, import_react3.useState)(false);
-      latest.current = snapshot2;
+    function IsolatedGrid({ snapshot: snapshot3, containerRef, controls, onUnavailable, onConnected }) {
+      const frame = (0, import_react10.useRef)(null);
+      const overlay = !!snapshot3.ui.layer;
+      const latest = (0, import_react10.useRef)(snapshot3);
+      const bridgeRef = (0, import_react10.useRef)(null);
+      const [ready, setReady] = (0, import_react10.useState)(false);
+      latest.current = snapshot3;
       const sampleCanvas = () => {
         if (overlay) return "#000000";
         const root = frame.current?.parentElement;
@@ -4449,19 +5635,19 @@ window.__ModuleLoader__.load({
         root?.style.setProperty("--davf-isolated-label", labelColorForCanvas(canvas2));
         return canvas2;
       };
-      (0, import_react3.useLayoutEffect)(() => {
+      (0, import_react10.useLayoutEffect)(() => {
         sampleCanvas();
-      }, [snapshot2]);
+      }, [snapshot3]);
       const currentUi = (ui3) => ({ ...ui3, canvas: sampleCanvas() });
-      (0, import_react3.useEffect)(() => {
+      (0, import_react10.useEffect)(() => {
         const bridge = bridgeRef.current;
-        if (bridge?.phase === "ready" && bridge.publish(snapshot2.rows, currentUi(snapshot2.ui)) === false) {
+        if (bridge?.phase === "ready" && bridge.publish(snapshot3.rows, currentUi(snapshot3.ui)) === false) {
           onUnavailable("活动快照未通过白名单验证");
         }
-      }, [snapshot2, onUnavailable]);
-      (0, import_react3.useEffect)(() => {
+      }, [snapshot3, onUnavailable]);
+      (0, import_react10.useEffect)(() => {
         const target = frame.current;
-        const capability = true ? "4e845a7afd0d76de2183828cf3e3ede73cc608ee76a14360147ac485095c48d1" : "";
+        const capability = true ? "77e3b1946a495451778f27002a37c69b71301539b8ebf1797b38cbdc269d73a3" : "";
         if (!target || window.location.origin !== PARENT_ORIGIN || !/^[a-f0-9]{64}$/.test(capability)) {
           onUnavailable("独立画面入口未通过验证");
           return;
@@ -4609,90 +5795,50 @@ window.__ModuleLoader__.load({
           bridgeRef.current = null;
         };
       }, [onUnavailable, onConnected, overlay]);
-      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ref: containerRef, style: { position: overlay ? "absolute" : "relative", ...overlay ? { inset: 0, pointerEvents: "none" } : {}, flex: 1, minHeight: 0, width: "100%" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("iframe", { ref: frame, title: overlay ? "隔离主窗口动画" : "隔离活动 AI", "aria-hidden": overlay || void 0, sandbox: "allow-scripts allow-same-origin", style: { display: ready ? "block" : "none", width: "100%", height: "100%", border: 0, ...overlay ? { pointerEvents: "none", background: "transparent" } : {} } }),
+      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { ref: containerRef, style: { position: overlay ? "absolute" : "relative", ...overlay ? { inset: 0, pointerEvents: "none" } : {}, flex: 1, minHeight: 0, width: "100%" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("iframe", { ref: frame, title: overlay ? "隔离主窗口动画" : "隔离活动 AI", "aria-hidden": overlay || void 0, sandbox: "allow-scripts allow-same-origin", style: { display: ready ? "block" : "none", width: "100%", height: "100%", border: 0, ...overlay ? { pointerEvents: "none", background: "transparent" } : {} } }),
         ready ? controls : null,
-        !ready && !overlay && snapshot2.rows[0] ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(StartupPlaceholder, { look: snapshot2.rows[0].look }) : null
+        !ready && !overlay && snapshot3.rows[0] ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StartupPlaceholder, { look: snapshot3.rows[0].look }) : null
       ] });
     }
 
     // plugin/src/client/MainAnimationLayer.tsx
-    var import_jsx_runtime4 = require("react/jsx-runtime");
+    var import_jsx_runtime10 = require("react/jsx-runtime");
     var anchor = null;
-    var owner = null;
-    var listeners = /* @__PURE__ */ new Set();
-    var subscribe = (listener) => {
-      listeners.add(listener);
+    var listeners4 = /* @__PURE__ */ new Set();
+    var subscribe5 = (listener) => {
+      listeners4.add(listener);
       return () => {
-        listeners.delete(listener);
+        listeners4.delete(listener);
       };
     };
-    var publish = (next) => {
-      if (anchor?.x === next?.x && anchor?.y === next?.y) return;
-      anchor = next;
-      for (const listener of listeners) listener();
-    };
-    function ShutdownAnchor() {
-      const ref = (0, import_react4.useRef)(null);
-      (0, import_react4.useLayoutEffect)(() => {
-        const element = ref.current;
-        if (!element) return;
-        owner = element;
-        const measure = () => {
-          if (owner !== element) return;
-          const box = element.getBoundingClientRect();
-          const body = element.closest(".davf-body")?.getBoundingClientRect();
-          const visible = element.getClientRects().length > 0 && box.width > 0 && box.height > 0 && box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight && (!body || box.left >= body.left && box.right <= body.right && box.top >= body.top && box.bottom <= body.bottom);
-          publish(visible ? { x: box.left, y: box.top } : null);
-        };
-        const observer = new ResizeObserver(measure);
-        observer.observe(element);
-        if (element.parentElement) observer.observe(element.parentElement);
-        const intersection = new IntersectionObserver(measure);
-        intersection.observe(element);
-        window.addEventListener("resize", measure);
-        document.addEventListener("scroll", measure, true);
-        measure();
-        return () => {
-          observer.disconnect();
-          intersection.disconnect();
-          window.removeEventListener("resize", measure);
-          document.removeEventListener("scroll", measure, true);
-          if (owner === element) {
-            owner = null;
-            publish(null);
-          }
-        };
-      }, []);
-      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { ref, className: "davf-g2-shutdown", "aria-hidden": "true" });
-    }
     var rotation2 = Object.fromEntries(ACTIVITY.map((activity) => [activity, [{ state: officialStateForActivity(activity), plays: 1 }]]));
-    function MainAnimationLayer({ primary, secondary, sessionKey, activity, dragging, notifying, fps, reduced }) {
-      const shutdown = (0, import_react4.useSyncExternalStore)(subscribe, () => anchor, () => null);
-      const aliases = (0, import_react4.useRef)(createOpaqueIds());
-      const [generation, setGeneration] = (0, import_react4.useState)(0);
-      const [error, setError] = (0, import_react4.useState)(null);
-      const retry = (0, import_react4.useRef)(void 0);
-      const delay = (0, import_react4.useRef)(1e3);
-      (0, import_react4.useEffect)(() => () => {
+    function MainAnimationLayer({ primary, secondary, reaction, sessionKey, activity, dragging, notifying, fps, reduced: reduced2 }) {
+      const shutdown = (0, import_react11.useSyncExternalStore)(subscribe5, () => anchor, () => null);
+      const aliases = (0, import_react11.useRef)(createOpaqueIds());
+      const [generation, setGeneration] = (0, import_react11.useState)(0);
+      const [error, setError] = (0, import_react11.useState)(null);
+      const retry = (0, import_react11.useRef)(void 0);
+      const delay = (0, import_react11.useRef)(1e3);
+      (0, import_react11.useEffect)(() => () => {
         clearTimeout(retry.current);
         aliases.current.clear();
       }, []);
-      const unavailable = (0, import_react4.useCallback)((reason) => {
+      const unavailable = (0, import_react11.useCallback)((reason) => {
         setError(reason);
         clearTimeout(retry.current);
-        retry.current = setTimeout(() => setGeneration((value) => value + 1), delay.current);
+        retry.current = setTimeout(() => setGeneration((value2) => value2 + 1), delay.current);
         delay.current = Math.min(3e4, delay.current * 2);
       }, []);
-      const connected = (0, import_react4.useCallback)(() => {
+      const connected = (0, import_react11.useCallback)(() => {
         delay.current = 1e3;
         setError(null);
       }, []);
-      const snapshot2 = (0, import_react4.useMemo)(() => {
+      const snapshot3 = (0, import_react11.useMemo)(() => {
         const drawings = [
-          { ...primary, key: sessionKey, activity, state: "idle", useActivity: true, dragging, follow: !reduced },
-          { ...secondary, key: "message", activity: "idle", state: notifying ? "notifying" : "idle", useActivity: false, dragging: false, follow: !reduced },
-          ...shutdown ? [{ ...shutdown, look: { ...primary.look, size: 96 }, key: "shutdown", activity: "idle", state: "powering-down", useActivity: false, dragging: false, follow: false }] : []
+          { ...primary, key: sessionKey, activity, state: reaction ?? "idle", useActivity: !reaction, dragging, follow: !reduced2 },
+          ...secondary ? [{ ...secondary, key: "message", activity: "idle", state: notifying ? "notifying" : "idle", useActivity: false, dragging: false, follow: !reduced2 }] : [],
+          ...secondary && shutdown ? [{ ...shutdown, look: { ...primary.look, size: 96 }, key: "shutdown", activity: "idle", state: "powering-down", useActivity: false, dragging: false, follow: false }] : []
         ];
         const rows = displayRows(drawings.map((drawing) => ({
           id: drawing.key,
@@ -4712,2447 +5858,310 @@ window.__ModuleLoader__.load({
           useActivity: drawing.useActivity,
           dragging: drawing.dragging,
           follow: drawing.follow,
-          frozen: reduced
+          frozen: reduced2
         }));
         return { rows, ui: { fps, dwellMs: 0, rotation: rotation2, cols: 3, rows: 1, layer: { items } } };
-      }, [primary.x, primary.y, primary.look, secondary.x, secondary.y, secondary.look, sessionKey, activity, dragging, notifying, fps, reduced, shutdown]);
-      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
-        snapshot2 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(IsolatedGrid, { snapshot: snapshot2, onUnavailable: unavailable, onConnected: connected }, generation) : null,
-        error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "davf-g2-error", role: "status", children: [
+      }, [primary.x, primary.y, primary.look, secondary?.x, secondary?.y, secondary?.look, reaction, sessionKey, activity, dragging, notifying, fps, reduced2, shutdown]);
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+        snapshot3 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IsolatedGrid, { snapshot: snapshot3, onUnavailable: unavailable, onConnected: connected }, generation) : null,
+        error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "davf-g2-error", role: "status", children: [
           "动画画面正在重新连接：",
           error
         ] }) : null
       ] });
     }
 
-    // plugin/src/client/useLiveSignals.ts
-    var import_react5 = require("react");
-
-    // plugin/src/client/liveSignals.ts
-    var recentSystemErrors = /* @__PURE__ */ new Map();
-    var systemErrorListeners = /* @__PURE__ */ new Set();
-    function bindSystemErrorRemote(remote) {
-      if (typeof remote?.$on !== "function") return () => {
-      };
-      const stop = remote.$on("api-session/error", (id2, message) => {
-        if (typeof id2 !== "string" || !id2 || typeof message !== "string" || !message.trim()) return;
-        for (const listener of systemErrorListeners) listener(id2);
-      });
-      return () => {
-        stop?.();
-        recentSystemErrors.clear();
-      };
+    // plugin/src/client/dockAnchor.ts
+    var import_react12 = require("react");
+    var selector = '[data-conversation-content][data-conversation-variant="main"][data-conversation-session]';
+    function measure(id2, side) {
+      const roots = Array.from(document.querySelectorAll(selector)).filter((el2) => el2.dataset.conversationSession === id2 && el2.getClientRects().length);
+      if (roots.length !== 1) return null;
+      const root = roots[0];
+      if (root.querySelector("[data-conversation-composer-overlay]")) return null;
+      const card = root.querySelector("[data-composer-seat] [data-composer-card]") || root.querySelector("[data-composer-seat]");
+      if (!card) return null;
+      const box = card.getBoundingClientRect();
+      if (box.width < 105 || box.top < 70 || box.top > innerHeight || box.height < 1) return null;
+      const plus = card.querySelector('input[type="file"][multiple][hidden]')?.parentElement?.querySelector('button[aria-haspopup="listbox"]');
+      const button = side === "left" ? plus : card.querySelector("button[aria-busy]");
+      const b = button?.getBoundingClientRect();
+      let center = side === "center" ? box.left + box.width / 2 : b?.width ? b.left + b.width / 2 : side === "left" ? box.left + 24 : box.right - 24;
+      const end = root.querySelector('[data-conversation-overscroll="none"]:not([data-chat-following-tail]) + div > button[type="button"][aria-label],button[aria-label="回到底部"],button[aria-label="Back to bottom"]')?.getBoundingClientRect();
+      if (end?.width && end.bottom > box.top - 68 && end.top < box.top && center + 32 > end.left && center - 32 < end.right) center = end.left - 38;
+      if (center < 24 || center > innerWidth - 24) return null;
+      const l = box.left, r = box.right, y = box.top, w = innerWidth, h = innerHeight;
+      const css = getComputedStyle(card);
+      const tl2 = Math.min(parseFloat(css.borderTopLeftRadius) || 0, box.height / 2);
+      const tr = Math.min(parseFloat(css.borderTopRightRadius) || 0, box.height / 2);
+      const mask = "path('M0 0 H" + w + " V" + h + " H" + r + " V" + (y + tr) + " A" + tr + " " + tr + " 0 0 0 " + (r - tr) + " " + y + " H" + (l + tl2) + " A" + tl2 + " " + tl2 + " 0 0 0 " + l + " " + (y + tl2) + " V" + h + " H0 Z')";
+      return { x: Math.round(center - 40), y: Math.round(y - 66), mask };
     }
-    function reduceLiveSignal(previous, change, now) {
-      if (!change || change.kind === "prepend") return previous;
-      if (change.kind === "settle-assistant") return !previous?.attempt || previous.attempt === change.attemptId ? void 0 : previous;
-      let next = change.kind === "replace" ? void 0 : previous;
-      for (const entry of change.entries ?? []) {
-        const event = entry?.event;
-        if (!event) continue;
-        if (event.type === "assistant/live-chunk" && entry.type === "transient") {
-          const chunk = event.data?.chunk;
-          const attempt = event.data?.attemptId;
-          if (typeof attempt !== "string" || !Number.isFinite(event.time) || now - event.time > 3e4 || event.time > now + 1e3) continue;
-          if (next?.attempt !== attempt) next = void 0;
-          let phase;
-          if (chunk?.type === "text-delta" || chunk?.type === "block-start" && chunk.blockType === "text") phase = "streaming";
-          if (chunk?.type === "reasoning-delta" || chunk?.type === "tool-call-delta" || chunk?.type === "block-start" && ["reasoning", "tool-call"].includes(chunk.blockType)) phase = "thinking";
-          if (chunk?.type === "finish") {
-            next = void 0;
-            continue;
+    function useAnchor(id2, side) {
+      const [point, setPoint] = (0, import_react12.useState)(null);
+      (0, import_react12.useLayoutEffect)(() => {
+        let card = null;
+        const refresh2 = () => {
+          const next = measure(id2, side);
+          setPoint((p) => p?.x === next?.x && p?.y === next?.y && p?.mask === next?.mask ? p : next);
+          const found = Array.from(document.querySelectorAll(selector)).find((el2) => el2.dataset.conversationSession === id2)?.querySelector("[data-composer-seat] [data-composer-card]");
+          if (card !== found) {
+            observer.disconnect();
+            card = found ?? null;
+            if (card) observer.observe(card);
           }
-          if (phase) next = { phase, at: event.time, attempt };
-        } else if (["assistant/message", "assistant/attempt", "step/end", "turn/end", "tool/call", "compaction/start"].includes(event.type)) next = void 0;
-        else if (change.kind === "append" && event.type === "user/message" && Number.isFinite(event.time) && Math.abs(now - event.time) < 2e3) next = { phase: "receiving", at: event.time };
-      }
-      return next;
-    }
-    function effectiveLivePhase(signal, now) {
-      if (!signal || now < signal.at - 1e3 || now - signal.at > (signal.attempt ? 3e4 : 1400)) return void 0;
-      return signal.phase;
-    }
-    function watchLiveSignals(service, ids, publish2, clock = Date.now) {
-      const targets = [...new Set(ids)].slice(0, 9);
-      const feeds = /* @__PURE__ */ new Map();
-      const errors = /* @__PURE__ */ new Map();
-      for (const id2 of targets) {
-        const at = recentSystemErrors.get(id2);
-        if (at !== void 0 && clock() >= at && clock() - at < 15e3) errors.set(id2, at);
-      }
-      let last = /* @__PURE__ */ new Map(), closed = false;
-      const emit3 = () => {
-        if (closed) return;
-        const next = /* @__PURE__ */ new Map();
-        for (const [id2, feed] of feeds) {
-          const phase = effectiveLivePhase(feed.signal, clock());
-          if (phase) next.set(id2, phase);
-        }
-        for (const [id2, at] of errors) {
-          if (clock() < at || clock() - at >= 15e3) errors.delete(id2);
-          else next.set(id2, "system-error");
-        }
-        if (next.size === last.size && [...next].every(([id2, phase]) => last.get(id2) === phase)) return;
-        last = next;
-        publish2(next);
-      };
-      const reconcile = () => {
-        if (closed) return;
-        for (const id2 of targets) {
-          const source = service()?.binding(id2)?.eventSource;
-          const old = feeds.get(id2);
-          if (old?.source === source) continue;
-          if (old) {
-            errors.delete(id2);
-            recentSystemErrors.delete(id2);
-          }
-          old?.stop();
-          feeds.delete(id2);
-          if (!source || typeof source.subscribe !== "function" || typeof source.getSnapshot !== "function") continue;
-          const feed = { source, stop: () => {
-          }, signal: void 0 };
-          feeds.set(id2, feed);
-          const read = () => {
-            const change = source.getSnapshot().change;
-            const at = errors.get(id2);
-            if (change?.kind === "replace") {
-              errors.delete(id2);
-              recentSystemErrors.delete(id2);
-            }
-            if (at !== void 0 && (change?.entries ?? []).some((entry) => entry.event?.time >= at && ["user/message", "assistant/attempt", "turn/end"].includes(entry.event?.type))) {
-              errors.delete(id2);
-              recentSystemErrors.delete(id2);
-            }
-            feed.signal = reduceLiveSignal(feed.signal, change, clock());
-            emit3();
-          };
-          feed.stop = source.subscribe(read);
-          feed.signal = reduceLiveSignal(void 0, { kind: "replace", entries: source.getSnapshot().entries }, clock());
-        }
-        emit3();
-      };
-      const receiveError = (id2) => {
-        if (!closed && targets.includes(id2)) {
-          errors.set(id2, clock());
-          recentSystemErrors.delete(id2);
-          recentSystemErrors.set(id2, clock());
-          if (recentSystemErrors.size > 32) recentSystemErrors.delete(recentSystemErrors.keys().next().value);
-          emit3();
-        }
-      };
-      systemErrorListeners.add(receiveError);
-      reconcile();
-      return { reconcile, dispose() {
-        closed = true;
-        systemErrorListeners.delete(receiveError);
-        errors.clear();
-        for (const feed of feeds.values()) feed.stop();
-        feeds.clear();
-      } };
-    }
-
-    // plugin/src/client/useLiveSignals.ts
-    var sessions;
-    function bindSignalSessions(service) {
-      sessions = service;
-      return () => {
-        if (sessions === service) sessions = void 0;
-      };
-    }
-    function useLiveSignals(ids) {
-      const key = JSON.stringify(ids.slice(0, 9));
-      const [phases, setPhases] = (0, import_react5.useState)(/* @__PURE__ */ new Map());
-      (0, import_react5.useEffect)(() => {
-        setPhases(/* @__PURE__ */ new Map());
-        const watcher = watchLiveSignals(() => sessions, JSON.parse(key), setPhases);
-        const timer = window.setInterval(watcher.reconcile, 500);
+        };
+        const observer = new ResizeObserver(refresh2);
+        refresh2();
+        const timer3 = setInterval(refresh2, 250);
+        window.addEventListener("resize", refresh2);
         return () => {
-          window.clearInterval(timer);
-          watcher.dispose();
+          clearInterval(timer3);
+          observer.disconnect();
+          window.removeEventListener("resize", refresh2);
         };
-      }, [key]);
-      return phases;
+      }, [id2, side]);
+      return point;
     }
 
-    // plugin/src/client/mainOverlayMode.ts
-    var import_react6 = require("react");
-    var current = { place: "sidebar", origin: null };
-    var navigate;
-    function setSidebarNavigator(fn) {
-      navigate = fn;
-    }
-    var listeners2 = /* @__PURE__ */ new Set();
-    var subscribe2 = (notify) => {
-      listeners2.add(notify);
-      return () => {
-        listeners2.delete(notify);
-      };
-    };
-    var emit = (next) => {
-      current = next;
-      for (const listener of listeners2) listener();
-    };
-    var useMainOverlayMode = () => (0, import_react6.useSyncExternalStore)(subscribe2, () => current, () => current);
-    function switchToMain(origin2, paneId, openTab) {
-      if (current.place === "main") return;
-      emit({ place: "main", origin: origin2, paneId, openTab });
-    }
-    function switchToSidebar() {
-      if (current.place !== "main") return false;
-      const previous = current;
-      const { paneId, openTab } = previous;
-      const open = navigate ?? openTab;
-      if (!open) {
-        emit({ ...previous, returnError: "侧栏导航暂不可用，请稍后重试" });
-        return false;
+    // plugin/src/client/Companion.tsx
+    var import_jsx_runtime11 = require("react/jsx-runtime");
+    function settlement(previous, delta, now) {
+      if (delta?.kind === "replace") return void 0;
+      if (delta?.kind !== "append") return previous;
+      for (const { event } of delta.entries ?? []) {
+        if (event?.type === "user/message" || event?.type === "turn/start") previous = void 0;
+        if (event?.type !== "turn/end") continue;
+        const kind = event.data?.reason?.kind;
+        previous = Number.isFinite(event.time) && now >= event.time - 1e3 && now - event.time < 8e3 ? { at: event.time, result: kind === "completed" ? "done" : kind === "error" ? "error" : "idle" } : void 0;
       }
-      emit({ place: "sidebar", origin: null });
-      try {
-        if (paneId) open("agentsBot", { paneId });
-        else open("agentsBot");
-      } catch {
-        try {
-          open("agentsBot");
-        } catch {
-          emit({ ...previous, returnError: "当前没有可用的侧栏会话，请打开对话后重试" });
-          return false;
-        }
-      }
-      return true;
+      return previous;
     }
-
-    // plugin/src/client/IsolationControls.tsx
-    var import_jsx_runtime5 = require("react/jsx-runtime");
-    function IsolationControls({ shownIds, displayNames, portraitSizes, cols, rows, customizer, editTarget, onEdit, onRemove }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { "aria-label": "隔离画面操作", style: {
-        position: "absolute",
-        inset: 8,
-        zIndex: 1,
-        display: "grid",
-        gap: 6,
-        gridTemplateColumns: "repeat(" + cols + ",minmax(0,1fr))",
-        gridTemplateRows: "repeat(" + rows + ",minmax(0,1fr))",
-        pointerEvents: "none"
-      }, children: shownIds.map((id2, index) => {
-        const editing = customizer && editTarget === id2;
-        const target = customizer && (editing || editTarget === void 0 && index === 0);
-        return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "davf-isolated-cell" + (shownIds.length === 1 ? " is-single" : shownIds.length === 2 && (portraitSizes[index] ?? 0) >= 80 ? " is-pair" : shownIds.length >= 3 && shownIds.length <= 8 && (portraitSizes[index] ?? 0) >= 120 ? " is-spacious" : shownIds.length === 9 ? " is-dense" : ""), style: { pointerEvents: "none" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "davf-isolated-portrait-space", style: { height: portraitSizes[index] ?? 48, marginBottom: shownIds.length === 1 ? -Math.min(36, Math.round((portraitSizes[index] ?? 48) * 0.2)) : void 0 }, "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "davf-isolated-name", title: displayNames[index]?.name ?? "已关闭的对话", children: [
-            displayNames[index]?.isChild ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "davf-caret", children: "└ " }) : null,
-            displayNames[index]?.name ?? "已关闭的对话"
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "davf-isolated-meta-space", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "davf-isolated-meta-space", "aria-hidden": "true" }),
-          customizer ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "davf-cell-tag" + (target ? " is-on" : ""),
-              style: { pointerEvents: "auto" },
-              title: editing ? "正在修改这个 agent 的外观（只改这一个）" : target ? "没选具体 agent 时，改的是全局外观" : "点它只修改这个 agent 的外观",
-              "aria-label": "修改第" + (index + 1) + "格外观",
-              onClick: () => onEdit(editing ? void 0 : id2),
-              children: editing ? "修改中" : "点击此处修改"
-            }
-          ) : index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "davf-cell-remove",
-              style: { pointerEvents: "auto", opacity: 0.85 },
-              title: "取消监视",
-              "aria-label": "取消第" + (index + 1) + "格监视",
-              onClick: () => onRemove(id2),
-              children: "✕"
-            }
-          ) : null
-        ] }, id2);
-      }) });
-    }
-
-    // plugin/src/client/bridgeSnapshot.ts
-    var OPAQUE = /^[a-f0-9]{32}$/;
-    function snapshotForChild(input) {
-      const { shownIds, agentById, kidsCount, tokenFor, lookFor, botSize, customizer, editTarget, fps, dwellMs, rotation: rotation3, cols, rows } = input;
-      if (!Array.isArray(shownIds) || shownIds.length > 9 || new Set(shownIds).size !== shownIds.length) return null;
-      if (!Number.isInteger(cols) || cols < 1 || cols > 3 || !Number.isInteger(rows) || rows < 1 || rows > 3 || cols * rows < shownIds.length) return null;
-      if (!Number.isInteger(botSize) || botSize < 16 || botSize > 512) return null;
-      const projected = shownIds.map((sessionId, index) => {
-        const opaque = tokenFor(sessionId);
-        if (typeof opaque !== "string" || !OPAQUE.test(opaque) || opaque === sessionId) return null;
-        const agent = agentById.get(sessionId);
-        const look2 = lookFor(sessionId);
-        return {
-          id: opaque,
-          name: index === 0 ? "当前会话" : `监控 ${index + 1}`,
-          activity: agent?.activity ?? "idle",
-          changedAt: agent?.changedAt ?? 0,
-          isChild: agent?.isChild ?? false,
-          childCount: kidsCount.get(sessionId) ?? 0,
-          pose: customizer && (editTarget === sessionId || editTarget === void 0 && index === 0),
-          look: { shape: look2.shape, color: look2.color, expression: look2.expression, size: botSize }
-        };
-      });
-      const safeRows = projected.filter((row2) => row2 !== null);
-      if (safeRows.length !== projected.length) return null;
-      const tokenList = safeRows.map((row2) => row2.id);
-      if (new Set(tokenList).size !== tokenList.length) return null;
-      const safeRotation = Object.fromEntries(ACTIVITY.map((activity) => [
-        activity,
-        [{ state: officialStateForActivity(activity), plays: 1 }]
-      ]));
-      const ui3 = { fps, dwellMs, rotation: safeRotation, cols, rows };
-      return { rows: safeRows, ui: ui3 };
-    }
-
-    // plugin/src/client/activities.ts
-    var ACTIVITY_PRESENTATION = {
-      idle: { label: "空闲", color: "#8db6a0" },
-      thinking: { label: "思考中", color: "#5aa9e6" },
-      streaming: { label: "输出中", color: "#5aa9e6" },
-      sending: { label: "发送中", color: "#5aa9e6" },
-      receiving: { label: "接收输入", short: "接收", color: "#5aa9e6" },
-      working: { label: "工作中", color: "#5aa9e6" },
-      awaiting: { label: "等待结果", short: "等待", color: "#5aa9e6" },
-      reading: { label: "读文件", color: "#5aa9e6" },
-      searching: { label: "检索中", color: "#5aa9e6" },
-      running: { label: "跑命令", color: "#5aa9e6" },
-      writing: { label: "写文件", color: "#5aa9e6" },
-      compacting: { label: "压缩上下文", short: "压缩", color: "#5aa9e6" },
-      background: { label: "后台任务", short: "后台", color: "#5aa9e6" },
-      waiting: { label: "等待确认", short: "等待", color: "#f0b429" },
-      done: { label: "刚完成", short: "完成", color: "#5aa9e6" },
-      system_error: { label: "系统错误", color: "#e0563f" },
-      warning: { label: "请求警示", short: "警示", color: "#f0b429" },
-      error: { label: "出错", color: "#e0563f" },
-      spawning: { label: "启动中", short: "启动", color: "#5aa9e6" },
-      sleep: { label: "休眠", color: "#8db6a0" }
-    };
-    var ACTIVITY_LABEL = Object.fromEntries(
-      Object.entries(ACTIVITY_PRESENTATION).map(([activity, presentation]) => [activity, presentation.label])
-    );
-    var ACTIVITY_ORDER = [
-      "idle",
-      "thinking",
-      "streaming",
-      "sending",
-      "receiving",
-      "working",
-      "awaiting",
-      "reading",
-      "searching",
-      "running",
-      "writing",
-      "compacting",
-      "background",
-      "waiting",
-      "done",
-      "error",
-      "warning",
-      "system_error",
-      "spawning",
-      "sleep"
-    ];
-    var MAX_ROTATION_ITEMS = 2;
-    var MIN_PLAYS = 1;
-    var MAX_PLAYS = 20;
-    var DEFAULT_ROTATION = Object.fromEntries(ACTIVITY_ORDER.map((a) => [a, [{ state: officialStateForActivity(a), plays: 1 }]]));
-    var ACTIVITY_STATE = Object.fromEntries(
-      ACTIVITY_ORDER.map((a) => [a, DEFAULT_ROTATION[a][0].state])
-    );
-    var SLEEP_OPTIONS = [
-      { id: 5, label: "5 分钟" },
-      { id: 10, label: "10 分钟" },
-      { id: 15, label: "15 分钟" },
-      { id: 30, label: "30 分钟" },
-      { id: 60, label: "1 小时" },
-      { id: 120, label: "2 小时" },
-      { id: 0, label: "永不" }
-    ];
-    var DEFAULT_SLEEP_MINUTES = 30;
-    function activityOfTool(tool) {
-      switch (tool) {
-        case "read":
-        case "read_image":
-        case "knowledge_get_document":
-          return "reading";
-        case "grep":
-        case "glob":
-        case "web_search":
-        case "web_fetch":
-        case "anysearch_search":
-        case "anysearch_batch_search":
-        case "anysearch_capabilities":
-        case "knowledge_search":
-          return "searching";
-        case "bash":
-        case "pwsh":
-        case "terminal_send":
-        case "run_code":
-          return "running";
-        case "write":
-        case "edit":
-          return "writing";
-        case "spawn_teammate":
-        case "subagent":
-        case "subagent_fork":
-        case "workflow":
-        case "ralph":
-          return "spawning";
-        case "ask_user_question":
-          return "waiting";
-        case "wait_agent":
-        case "job_wait":
-          return "awaiting";
-        case "send_message":
-          return "sending";
-        default:
-          return "working";
-      }
-    }
-    var ANIMATION_OPTIONS = OFFICIAL_STATES;
-
-    // plugin/src/client/derive.ts
-    var ERROR_WINDOW_MS = 15e3;
-    var SPAWN_WINDOW_MS = 6e3;
-    function isChildRow(row2) {
-      return row2?.origin === "subagent" || row2?.parentId !== void 0;
-    }
-    function deriveActivity({ row: row2, status, proj, now, sleepMinutes, teamPhase, livePhase }) {
-      if (proj !== void 0 && proj.errorAt > 0 && now - proj.errorAt < ERROR_WINDOW_MS) {
-        return proj.errorKind === "http" ? "warning" : "error";
-      }
+    function chooseActivity(status, proj, live, end, now, sleep) {
       if (status?.pendingInteraction) return "waiting";
-      if (teamPhase === "failed") return "error";
-      if (livePhase === "system-error") return "system_error";
-      if (teamPhase === "provisioning") return "spawning";
-      if (isChildRow(row2) && row2?.blank === false) {
-        if (status?.running !== true) {
-          if ((row2.updatedAt ?? 0) === 0) return "spawning";
-          if (now - (row2.updatedAt ?? 0) < SPAWN_WINDOW_MS) return "spawning";
-        }
-      }
+      if (live === "system-error") return "system_error";
+      if (proj?.errorAt > 0 && now - proj.errorAt < 8e3) return proj.errorKind === "http" ? "warning" : "error";
+      if (live === "streaming" && status.running) return live;
       if (proj?.compacting) return "compacting";
-      if (proj !== void 0 && proj.tools > 0 && proj.tool !== null) {
-        return activityOfTool(proj.tool);
-      }
-      if (proj !== void 0 && proj.bg > 0) return "background";
-      const running = status?.running ?? row2?.running ?? false;
-      if (!running && status?.completionUnread) return "done";
-      if (running && livePhase) return livePhase;
-      if (running) return "thinking";
-      const lastActive = row2?.updatedAt ?? 0;
-      if (sleepMinutes > 0 && lastActive > 0 && now - lastActive > sleepMinutes * 6e4) return "sleep";
-      return "idle";
-    }
-
-    // plugin/src/client/agents.ts
-    function activeSessionOf(list) {
-      const snapshot2 = list;
-      if (!snapshot2?.byId || !Array.isArray(snapshot2.ids)) return void 0;
-      const inIds = new Set(snapshot2.ids);
-      for (const id2 of snapshot2.ids) {
-        const row2 = snapshot2.byId[id2];
-        if (!row2 || isRealChild(row2, id2, inIds)) continue;
-        if ((row2.retainedBy?.mainView ?? 0) > 0) return id2;
-      }
-      return void 0;
-    }
-    function unavailableSessionIds(list, activeId, selected, archivedIds) {
-      const unavailable = new Set(archivedIds ?? []);
-      if (list?.phase === "ready" && activeId && list.ids.includes(activeId)) {
-        for (const id2 of selected) {
-          if (!list.ids.includes(id2) && !list.byId[id2]) unavailable.add(id2);
-        }
-      }
-      return unavailable;
-    }
-    function teamNames(list) {
-      const out = /* @__PURE__ */ new Map();
-      const bySession = list?.projectionsBySession;
-      if (!bySession) return out;
-      for (const projection of Object.values(bySession)) {
-        const team = projection?.values?.agentTeam;
-        for (const m of team?.members ?? []) {
-          if (m && typeof m.id === "string") out.set(m.id, m);
-        }
-      }
-      return out;
-    }
-    function avatarProjectionOf(list, id2) {
-      const raw = list?.projectionsBySession?.[id2]?.values?.agentsBot;
-      if (!raw || typeof raw !== "object") return void 0;
-      const v = raw;
-      const tool = v.tool;
-      const tools = v.tools;
-      const bg2 = v.bg;
-      const compacting = v.compacting;
-      const errorAt = v.errorAt;
-      if (tool !== null && typeof tool !== "string") return void 0;
-      if (typeof tools !== "number" || !Number.isFinite(tools)) return void 0;
-      if (typeof bg2 !== "number" || !Number.isFinite(bg2)) return void 0;
-      if (typeof compacting !== "boolean") return void 0;
-      if (typeof errorAt !== "number" || !Number.isFinite(errorAt)) return void 0;
-      if (v.errorKind !== void 0 && v.errorKind !== null && v.errorKind !== "http" && v.errorKind !== "provider") return void 0;
-      return { tool, tools, bg: bg2, compacting, errorAt, errorKind: v.errorKind };
-    }
-    function displayNameOf(row2, member, id2) {
-      if (member !== void 0 && member.role === "teammate") {
-        const n = member.name?.trim();
-        if (n !== void 0 && n !== "") return n;
-      }
-      const title = row2.displayTitle?.trim();
-      if (title !== void 0 && title !== "") return title;
-      return id2.slice(0, 8);
-    }
-    function deriveAgents(list, status, now, sleepMinutes, livePhases) {
-      if (!list) return [];
-      const names = teamNames(list);
-      const inIds = new Set(list.ids ?? []);
-      const rows = [];
-      for (const id2 of list.ids) {
-        const row2 = list.byId[id2];
-        if (!row2) continue;
-        const member = names.get(id2);
-        const st = status?.get(id2);
-        const projection = avatarProjectionOf(list, id2);
-        rows.push({
-          id: id2,
-          name: displayNameOf(row2, member, id2),
-          /**
-           * 用 `isRealChild` 而不是「有 parentId」：分叉出来的会话也有 parentId，
-           * 但它是普通会话，不该画「└」这个表示子代理的前缀。
-           * 同一处误判也出现在子代理计数上（见 `countDescendants`）。
-           */
-          isChild: isRealChild(row2, id2, inIds) || member?.role === "teammate",
-          parentId: row2.parentId,
-          activity: deriveActivity({
-            row: row2,
-            status: st,
-            proj: projection,
-            now,
-            sleepMinutes,
-            teamPhase: member?.phase,
-            livePhase: livePhases?.get(id2)
-          }),
-          changedAt: row2.updatedAt ?? 0,
-          projection
-        });
-      }
-      const byParent = /* @__PURE__ */ new Map();
-      const roots = [];
-      for (const r of rows) {
-        if (r.parentId && rows.some((p) => p.id === r.parentId)) {
-          const arr = byParent.get(r.parentId) ?? [];
-          arr.push(r);
-          byParent.set(r.parentId, arr);
-        } else roots.push(r);
-      }
-      const out = [];
-      for (const root of roots) {
-        out.push(root);
-        for (const kid of byParent.get(root.id) ?? []) out.push(kid);
-      }
-      return out;
-    }
-    function isRealChild(row2, id2, inIds) {
-      if (row2?.parentId === void 0) return false;
-      if (row2.origin === "subagent") return true;
-      if (row2.origin === void 0) return !inIds.has(id2);
-      return false;
-    }
-    function countDescendants(list, rootId) {
-      if (!list || !rootId) return 0;
-      const byId = list.byId ?? {};
-      const inIds = new Set(list.ids ?? []);
-      const byParent = /* @__PURE__ */ new Map();
-      const add = (childId, parentId) => {
-        if (!parentId) return;
-        const arr = byParent.get(parentId) ?? [];
-        if (!arr.includes(childId)) arr.push(childId);
-        byParent.set(parentId, arr);
-      };
-      for (const id2 of list.ids ?? []) {
-        if (isRealChild(byId[id2], id2, inIds)) add(id2, byId[id2]?.parentId);
-      }
-      for (const [id2, row2] of Object.entries(byId)) {
-        if (isRealChild(row2, id2, inIds)) add(id2, row2?.parentId);
-      }
-      let n = 0;
-      const seen = /* @__PURE__ */ new Set();
-      const walk = (id2) => {
-        for (const kid of byParent.get(id2) ?? []) {
-          if (seen.has(kid)) continue;
-          seen.add(kid);
-          n++;
-          walk(kid);
-        }
-      };
-      walk(rootId);
-      return n;
-    }
-
-    // plugin/src/client/look.ts
-    var DEFAULT_LOOK = {
-      shape: "blob",
-      color: "black",
-      expression: "neutral",
-      size: 96
-    };
-    var SHAPE_LABEL = {
-      cercle: "圆",
-      galet: "卵石",
-      squircle: "圆角方",
-      capsule: "胶囊",
-      triangle: "三角",
-      hexagone: "六边形",
-      nuage: "云",
-      goutte: "水滴",
-      // 以下 6 个来自 grok-icon-study 的 animation.html，半径由
-      // `tools/gen-shapes.mjs` 从它的 SVG path 转换而来（见 README
-      // 《能不能把它的「编辑页面」搬进设置页》）。
-      bouclier: "盾牌",
-      dome: "穹顶",
-      arche: "拱门",
-      cylindre: "圆柱",
-      gemme: "宝石",
-      cristal: "晶体",
-      oeuf: "蛋"
-    };
-    var COLOR_LABEL = {
-      encre: "墨黑",
-      brun: "棕",
-      rouge: "红",
-      orange: "橙",
-      ambre: "琥珀",
-      vert: "绿",
-      turquoise: "青绿",
-      bleu: "蓝",
-      violet: "紫",
-      rose: "粉",
-      gris: "灰",
-      creme: "奶油"
-    };
-    var EXPR_LABEL = {
-      neutre: "中性",
-      attentif: "专注",
-      surpris: "惊讶",
-      excite: "兴奋",
-      heureux: "开心",
-      hilare: "大笑",
-      colere: "生气",
-      triste: "难过",
-      effraye: "害怕",
-      mefiant: "戒备",
-      confus: "困惑",
-      curieux: "好奇",
-      fier: "自豪",
-      timide: "害羞",
-      blase: "厌了",
-      somnolent: "困倦"
-    };
-    var PRESET_SIZE = 8;
-    var PRESET_MIN = 2;
-    var PRESET_MAX = PRESET_SIZE;
-    var EXPRESSION_ORDER = [
-      "neutre",
-      "curieux",
-      "confus",
-      "attentif",
-      "timide",
-      "somnolent",
-      "triste",
-      "effraye",
-      "surpris",
-      "excite",
-      "heureux",
-      "hilare",
-      "colere",
-      "mefiant",
-      "fier",
-      "blase"
-    ];
-    var EXPRESSION_PRESET_ORDER = EXPRESSION_ORDER;
-    var PRESET_DEFAULT = [
-      { shape: "squircle", color: "brown", expression: "confused" },
-      { shape: "hex", color: "red", expression: "inspecting" },
-      { shape: "cloud", color: "orange", expression: "inspecting" },
-      { shape: "cylinder", color: "yellow", expression: "calm" },
-      { shape: "arch", color: "green", expression: "sleepy" },
-      { shape: "dome", color: "cyan", expression: "sleepy" },
-      { shape: "teardrop", color: "blue", expression: "surprised" },
-      { shape: "egg", color: "violet", expression: "surprised" }
-    ];
-    var SHAPE_OPTIONS = Object.fromEntries(OFFICIAL_SHAPES.map((x) => [x.id, x.label]));
-    var COLOR_OPTIONS = Object.fromEntries(OFFICIAL_COLORS.map((x) => [x.id, x.label]));
-    var EXPRESSION_OPTIONS = Object.fromEntries(OFFICIAL_EXPRESSIONS.map((x) => [x.id, x.label]));
-    var SHAPE_IDS = Object.keys(SHAPE_OPTIONS);
-    function presetLookAt(index, base2, slots = PRESET_DEFAULT) {
-      if (index <= 0) return base2;
-      const table = slots.length ? slots : PRESET_DEFAULT;
-      const slot = table[(index - 1) % table.length];
-      return {
-        ...base2,
-        shape: resolveOfficialShape(slot.shape),
-        color: resolveOfficialColor(slot.color ?? base2.color),
-        expression: resolveOfficialExpression(slot.expression)
-      };
-    }
-    function sanitizePreset(raw) {
-      if (!Array.isArray(raw)) return PRESET_DEFAULT.map((r) => ({ ...r, shape: resolveOfficialShape(r.shape), expression: resolveOfficialExpression(r.expression) }));
-      const out = [];
-      for (const row2 of raw) {
-        if (!row2 || typeof row2 !== "object") continue;
-        const { shape, color, expression } = row2;
-        if (typeof shape !== "string" || !(shape in SHAPE_LABEL) && !OFFICIAL_SHAPES.some((x) => x.id === shape)) continue;
-        if (typeof expression !== "string" || !(expression in EXPR_LABEL) && !OFFICIAL_EXPRESSIONS.some((x) => x.id === expression)) continue;
-        const fallbackColor = PRESET_DEFAULT[out.length]?.color ?? DEFAULT_LOOK.color;
-        const safeColor = typeof color === "string" && (color in COLOR_LABEL || OFFICIAL_COLORS.some((x) => x.id === color)) ? color : fallbackColor;
-        out.push({ shape: resolveOfficialShape(shape), color: resolveOfficialColor(safeColor), expression: resolveOfficialExpression(expression) });
-        if (out.length >= PRESET_MAX) break;
-      }
-      return out.length ? out : PRESET_DEFAULT.map((r) => ({ ...r, shape: resolveOfficialShape(r.shape), expression: resolveOfficialExpression(r.expression) }));
-    }
-    function inShapePreset(id2, slots = PRESET_DEFAULT) {
-      return slots.some((s) => s.shape === id2);
-    }
-    function inkOf(color) {
-      return officialInk(color);
-    }
-
-    // plugin/src/client/Picker.tsx
-    var import_react8 = require("react");
-
-    // plugin/src/client/store.ts
-    var import_react7 = require("react");
-
-    // plugin/src/client/monitorQueue.ts
-    var bounded2 = (n) => Math.max(1, Math.min(9, Number.isFinite(n) ? Math.trunc(n) : 9));
-    var distinct = (ids) => [...new Set(ids.filter((id2) => typeof id2 === "string" && id2.length > 0))];
-    function seedMonitorQueue(picked, activeId, max = 9) {
-      const limit = bounded2(max);
-      const active = activeId || void 0;
-      const extra = distinct(picked).filter((id2) => id2 !== active).slice(0, active ? limit - 1 : limit);
-      return { order: active ? [active, ...extra] : extra, capacity: Math.min(limit, 1 + extra.length) };
-    }
-    function visitMonitorQueue(state2, id2, unavailable) {
-      if (typeof id2 !== "string" || !id2) return { order: [...state2.order], capacity: state2.capacity };
-      const capacity = bounded2(state2.capacity);
-      const order = distinct(state2.order);
-      if (order.includes(id2)) return { order: [id2, ...order.filter((entry) => entry !== id2)].slice(0, capacity), capacity };
-      if (order.length >= capacity) {
-        const victim = [...order].reverse().find((entry) => unavailable.has(entry)) ?? order[order.length - 1];
-        order.splice(order.indexOf(victim), 1);
-      }
-      return { order: [id2, ...order].slice(0, capacity), capacity };
-    }
-    function addMonitorQueue(state2, id2, max = 9) {
-      const limit = bounded2(max);
-      const capacity = Math.min(limit, bounded2(state2.capacity) + 1);
-      const order = distinct(state2.order);
-      if (typeof id2 !== "string" || !id2 || bounded2(state2.capacity) >= limit && !order.includes(id2)) {
-        return { order: order.slice(0, bounded2(state2.capacity)), capacity: bounded2(state2.capacity) };
-      }
-      return { order: (order.includes(id2) ? order : [...order, id2]).slice(0, capacity), capacity };
-    }
-    function removeMonitorQueue(state2, id2, activeId) {
-      const capacity = Math.max(1, bounded2(state2.capacity) - 1);
-      const active = activeId || void 0;
-      const remaining = distinct(state2.order).filter((entry) => entry !== id2 && entry !== active);
-      return { order: (active ? [active, ...remaining] : remaining).slice(0, capacity), capacity };
-    }
-    function clearMonitorQueue(_state, activeId) {
-      return { order: activeId ? [activeId] : [], capacity: 1 };
-    }
-
-    // plugin/src/client/store.ts
-    var ANIMATION_IDS = new Set(ANIMATION_OPTIONS.map((o) => o.id));
-    var MAX_MONITORED = 9;
-    function gridOf(n, orientation = "landscape") {
-      if (n <= 1) return { rows: 1, cols: 1 };
-      if (orientation === "portrait") {
-        if (n <= 2) return { rows: 2, cols: 1 };
-        if (n <= 3) return { rows: 3, cols: 1 };
-        if (n <= 4) return { rows: 2, cols: 2 };
-        if (n <= 6) return { rows: 3, cols: 2 };
-        return { rows: 3, cols: 3 };
-      }
-      if (n <= 2) return { rows: 1, cols: 2 };
-      if (n <= 4) return { rows: 2, cols: 2 };
-      if (n <= 6) return { rows: 2, cols: 3 };
-      return { rows: 3, cols: 3 };
-    }
-    function orientationOf(w, h, prev) {
-      if (!(w > 0) || !(h > 0)) return prev;
-      const a = w / h;
-      if (a < 0.9) return "portrait";
-      if (a > 1.1) return "landscape";
-      return prev;
-    }
-    var FPS_OPTIONS = [
-      { id: 45, label: "45", hint: "省一些 CPU，动画仍算顺" },
-      { id: 60, label: "60", hint: "标准流畅（默认）" },
-      { id: 90, label: "90", hint: "高刷可选；隔离子页绘制量增加" },
-      { id: 120, label: "120", hint: "高刷可选；隔离子页绘制量更高" }
-    ];
-    var DEFAULT_FPS = 60;
-    var DEFAULT_MAIN_BOT_SIZE = 96;
-    var MIN_MAIN_BOT_SIZE = 64;
-    var MAX_MAIN_BOT_SIZE = 192;
-    function readMainBotSize(raw) {
-      const size = typeof raw === "number" ? raw : Number(raw);
-      return Number.isFinite(size) && size >= MIN_MAIN_BOT_SIZE && size <= MAX_MAIN_BOT_SIZE ? Math.round(size) : DEFAULT_MAIN_BOT_SIZE;
-    }
-    var DWELL_OPTIONS = [
-      { id: 0, label: "关闭", hint: "真实反映每一刻，但短动画会一闪而过" },
-      { id: 1200, label: "1.2 秒", hint: "轻微平滑，短活动仍常出现" },
-      { id: 1600, label: "1.6 秒", hint: "推荐：动画基本能播完，读文件仍看得见" },
-      { id: 3e3, label: "3.0 秒", hint: "最平滑，能装下环绕 / 上传的整遍；短活动会合并很多" }
-    ];
-    var DEFAULT_DWELL_MS = 0;
-    var KEY = "dsh-agents-bot:ui";
-    var LEGACY_KEY = "dsh-agent-avatar:ui";
-    function readStored() {
-      try {
-        const fresh = localStorage.getItem(KEY);
-        if (fresh !== null) return fresh;
-        const legacy = localStorage.getItem(LEGACY_KEY);
-        if (legacy === null) return null;
-        localStorage.setItem(KEY, legacy);
-        localStorage.removeItem(LEGACY_KEY);
-        return legacy;
-      } catch {
-        return null;
-      }
-    }
-    function num(v, fallback) {
-      return typeof v === "number" && Number.isFinite(v) ? v : fallback;
-    }
-    function load() {
-      try {
-        const raw = readStored();
-        if (!raw) return {};
-        const v = JSON.parse(raw);
-        const look2 = readLook(v.look);
-        const picked = Array.isArray(v.picked) ? v.picked.filter((x) => typeof x === "string") : [];
-        return {
-          picked: picked.slice(0, MAX_MONITORED - 1),
-          look: look2,
-          // Older installs rendered the second Bot with global look. Snapshot that look once
-          // when this key is absent; never share its object reference or overwrite an existing choice.
-          messageLook: Object.prototype.hasOwnProperty.call(v, "messageLook") ? readLook(v.messageLook) : { ...look2 },
-          looks: readLooks(v.looks),
-          customizer: v.customizer === true,
-          fps: readFps(v.fps),
-          mainBotSize: readMainBotSize(v.mainBotSize),
-          dwellMs: readDwell(v.dwellMs),
-          rotation: readRotation(v.rotation),
-          preset: readPreset(v.preset, v.shapeOrder),
-          sleepMinutes: readSleep(v.sleepMinutes)
-        };
-      } catch {
-        return {};
-      }
-    }
-    function readFps(raw) {
-      const n = typeof raw === "number" ? raw : Number(raw);
-      for (const o of FPS_OPTIONS) if (o.id === n) return o.id;
-      return DEFAULT_FPS;
-    }
-    function readSleep(raw) {
-      const n = typeof raw === "number" ? raw : Number(raw);
-      for (const o of SLEEP_OPTIONS) if (o.id === n) return o.id;
-      return DEFAULT_SLEEP_MINUTES;
-    }
-    function readDwell(raw) {
-      const n = typeof raw === "number" ? raw : Number(raw);
-      if (n === 2400) return 3e3;
-      for (const o of DWELL_OPTIONS) if (o.id === n) return o.id;
-      return DEFAULT_DWELL_MS;
-    }
-    function readPreset(raw, legacy) {
-      if (raw !== void 0) return sanitizePreset(raw);
-      if (!Array.isArray(legacy)) return [...PRESET_DEFAULT];
-      const exprBase = DEFAULT_LOOK.expression;
-      const at = EXPRESSION_PRESET_ORDER.indexOf(exprBase);
-      const out = legacy.filter((x) => typeof x === "string").slice(0, PRESET_MAX).map((shape, i) => ({
-        shape,
-        expression: EXPRESSION_PRESET_ORDER[(Math.max(0, at) + i + 1) % EXPRESSION_PRESET_ORDER.length] ?? DEFAULT_LOOK.expression
-      }));
-      return out.length ? sanitizePreset(out) : [...PRESET_DEFAULT];
-    }
-    function readLook(raw) {
-      const v = raw ?? {};
-      return {
-        shape: resolveOfficialShape(typeof v.shape === "string" ? v.shape : DEFAULT_LOOK.shape),
-        color: resolveOfficialColor(typeof v.color === "string" ? v.color : DEFAULT_LOOK.color),
-        expression: resolveOfficialExpression(typeof v.expression === "string" ? v.expression : DEFAULT_LOOK.expression),
-        size: num(v.size, DEFAULT_LOOK.size)
-      };
-    }
-    function readLooks(raw) {
-      const out = {};
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
-      for (const [id2, value] of Object.entries(raw)) {
-        if (typeof id2 === "string" && value && typeof value === "object") out[id2] = readLook(value);
-      }
-      return out;
-    }
-    function readRotation(raw) {
-      const out = {};
-      const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-      for (const activity of ACTIVITY_ORDER) {
-        const fallback = DEFAULT_ROTATION[activity];
-        const value = src[activity];
-        if (!Array.isArray(value)) {
-          out[activity] = fallback;
-          continue;
-        }
-        const items = value.slice(0, MAX_ROTATION_ITEMS).map((item) => {
-          if (!item || typeof item !== "object") return null;
-          const { state: state2, plays } = item;
-          if (typeof state2 !== "string") return null;
-          if (!ANIMATION_IDS.has(state2)) return null;
-          const n = typeof plays === "number" ? plays : Number(plays);
-          if (!Number.isFinite(n)) return null;
-          return { state: state2, plays: Math.min(MAX_PLAYS, Math.max(MIN_PLAYS, Math.round(n))) };
-        }).filter((x) => x !== null);
-        out[activity] = items.length > 0 ? items : fallback;
-      }
-      return out;
-    }
-    var persisted = load();
-    var DEFAULTS = {
-      picked: persisted.picked ?? [],
-      look: persisted.look ?? DEFAULT_LOOK,
-      messageLook: persisted.messageLook ?? { ...DEFAULT_LOOK },
-      looks: persisted.looks ?? {},
-      // Placement is window memory. A previous main-mode expansion must not reopen on a fresh sidebar window.
-      // This runs once at module initialization, not on every AvatarPanel remount.
-      customizer: false,
-      picker: false,
-      editTarget: void 0,
-      preview: null,
-      previewExpression: null,
-      previewShape: null,
-      previewColor: null,
-      previewRotation: null,
-      fps: persisted.fps ?? DEFAULT_FPS,
-      mainBotSize: persisted.mainBotSize ?? DEFAULT_MAIN_BOT_SIZE,
-      dwellMs: persisted.dwellMs ?? DEFAULT_DWELL_MS,
-      rotation: persisted.rotation ?? DEFAULT_ROTATION,
-      preset: persisted.preset ?? [...PRESET_DEFAULT],
-      sleepMinutes: persisted.sleepMinutes ?? DEFAULT_SLEEP_MINUTES
-    };
-    var state = { ...DEFAULTS, picker: false, editTarget: void 0, preview: null };
-    var subs = /* @__PURE__ */ new Set();
-    function emit2() {
-      for (const fn of subs) fn();
-    }
-    function persist() {
-      try {
-        localStorage.setItem(
-          KEY,
-          JSON.stringify({
-            picked: state.picked,
-            look: state.look,
-            messageLook: state.messageLook,
-            looks: state.looks,
-            customizer: state.customizer,
-            fps: state.fps,
-            mainBotSize: state.mainBotSize,
-            dwellMs: state.dwellMs,
-            rotation: state.rotation,
-            preset: state.preset,
-            sleepMinutes: state.sleepMinutes
-          })
-        );
-      } catch {
-      }
-    }
-    function patchUi(patch) {
-      state = { ...state, ...patch };
-      persist();
-      emit2();
-    }
-    function togglePanel(which) {
-      if (which === "picker") {
-        patchUi({ picker: !state.picker, customizer: false });
-      } else {
-        patchUi({ customizer: !state.customizer, picker: false });
-      }
-    }
-    function setLook(target, next) {
-      if (target === void 0) {
-        patchUi({ look: next });
-        return;
-      }
-      patchUi({ looks: { ...state.looks, [target]: next } });
-    }
-    function setMessageLook(next) {
-      patchUi({ messageLook: next });
-    }
-    function resetLook(target) {
-      if (!(target in state.looks)) return;
-      const next = { ...state.looks };
-      delete next[target];
-      patchUi({ looks: next });
-    }
-    function setMainBotSize(size) {
-      if (!Number.isFinite(size)) return;
-      const next = Math.min(MAX_MAIN_BOT_SIZE, Math.max(MIN_MAIN_BOT_SIZE, Math.round(size)));
-      if (state.mainBotSize !== next) patchUi({ mainBotSize: next });
-    }
-    function setFps(fps) {
-      if (state.fps === fps) return;
-      patchUi({ fps });
-    }
-    function setDwellMs(dwellMs) {
-      const n = DWELL_OPTIONS.some((o) => o.id === dwellMs) ? dwellMs : DEFAULT_DWELL_MS;
-      if (state.dwellMs === n) return;
-      patchUi({ dwellMs: n });
-    }
-    function setSleepMinutes(minutes) {
-      const ok = SLEEP_OPTIONS.some((o) => o.id === minutes);
-      if (!ok || state.sleepMinutes === minutes) return;
-      patchUi({ sleepMinutes: minutes });
-    }
-    function setPreset(next) {
-      const clean = sanitizePreset(next);
-      if (JSON.stringify(clean) === JSON.stringify(state.preset)) return;
-      patchUi({ preset: clean });
-    }
-    function setPresetAt(index, patch) {
-      const cur = state.preset[index];
-      if (!cur) return;
-      const next = state.preset.map((row2, i) => i === index ? { ...row2, ...patch } : row2);
-      setPreset(next);
-    }
-    function removePresetAt(index) {
-      if (state.preset.length <= PRESET_MIN) return false;
-      if (index < 0 || index >= state.preset.length) return false;
-      setPreset(state.preset.filter((_, i) => i !== index));
-      return true;
-    }
-    function addPresetRow() {
-      if (state.preset.length >= PRESET_MAX) return false;
-      const usedShape = new Set(state.preset.map((r) => r.shape));
-      const shape = SHAPE_IDS.find((id2) => !usedShape.has(id2)) ?? SHAPE_IDS[0] ?? DEFAULT_LOOK.shape;
-      const usedColor = new Set(state.preset.map((r) => r.color));
-      const color = Object.keys(COLOR_OPTIONS).find((id2) => !usedColor.has(id2)) ?? Object.keys(COLOR_OPTIONS)[0] ?? DEFAULT_LOOK.color;
-      const usedExpr = new Set(state.preset.map((r) => r.expression));
-      const expression = EXPRESSION_PRESET_ORDER.find((id2) => !usedExpr.has(id2)) ?? DEFAULT_LOOK.expression;
-      setPreset([...state.preset, { shape, color, expression }]);
-      return true;
-    }
-    function presetChanged(state0 = state) {
-      return JSON.stringify(state0.preset) !== JSON.stringify(PRESET_DEFAULT);
-    }
-    function resetPreset() {
-      patchUi({ preset: PRESET_DEFAULT.map((r) => ({ ...r })) });
-    }
-    function setPreviewExpression(expression) {
-      patchUi({ previewExpression: expression });
-    }
-    function setPreviewShape(shape) {
-      patchUi({ previewShape: shape });
-    }
-    function setPreviewColor(color) {
-      patchUi({ previewColor: color });
-    }
-    function previewSlotOf(slot) {
-      patchUi({
-        previewShape: slot.shape,
-        previewColor: slot.color,
-        previewExpression: slot.expression
-      });
-    }
-    var monitorQueue = null;
-    var activeMonitorId;
-    var automaticPresetSlots = /* @__PURE__ */ new Map();
-    function presetPositionFor(sessionId, firstPosition) {
-      const known = automaticPresetSlots.get(sessionId);
-      if (known !== void 0) return known;
-      const position = Math.max(0, firstPosition);
-      automaticPresetSlots.set(sessionId, position);
-      return position;
-    }
-    function syncPresetSlots(shownIds) {
-      if (shownIds.length === 0) return new Map(automaticPresetSlots);
-      const kept = /* @__PURE__ */ new Map();
-      for (const [id2, position] of automaticPresetSlots) {
-        if (shownIds.includes(id2)) kept.set(id2, position);
-      }
-      automaticPresetSlots.clear();
-      const taken = /* @__PURE__ */ new Set();
-      for (const id2 of shownIds) {
-        const known = kept.get(id2);
-        if (known !== void 0 && !taken.has(known)) {
-          automaticPresetSlots.set(id2, known);
-          taken.add(known);
-        }
-      }
-      for (const id2 of shownIds) {
-        if (automaticPresetSlots.has(id2)) continue;
-        let position = Math.max(0, shownIds.indexOf(id2));
-        while (taken.has(position)) position += 1;
-        automaticPresetSlots.set(id2, position);
-        taken.add(position);
-      }
-      return new Map(automaticPresetSlots);
-    }
-    function currentMonitorQueue() {
-      return monitorQueue ?? seedMonitorQueue(state.picked, activeMonitorId, MAX_MONITORED);
-    }
-    function publishMonitorQueue(next, activeId, save) {
-      monitorQueue = next;
-      if (activeId !== void 0) activeMonitorId = activeId;
-      const nextPicked = next.order.filter((id2) => id2 !== activeMonitorId);
-      if (nextPicked.length === state.picked.length && nextPicked.every((id2, i) => id2 === state.picked[i])) {
-        if (save) persist();
-        return;
-      }
-      state = { ...state, picked: nextPicked };
-      if (save) persist();
-      emit2();
-    }
-    function togglePicked(sessionId) {
-      if (!sessionId || sessionId === activeMonitorId) return false;
-      if (state.picked.includes(sessionId)) {
-        removePicked(sessionId);
-        return true;
-      }
-      const before = currentMonitorQueue();
-      const next = addMonitorQueue(before, sessionId, MAX_MONITORED);
-      if (next.capacity === before.capacity && !next.order.includes(sessionId)) return false;
-      publishMonitorQueue(activeMonitorId ? visitMonitorQueue(next, activeMonitorId, /* @__PURE__ */ new Set()) : next, activeMonitorId, true);
-      return true;
-    }
-    function removePicked(sessionId) {
-      if (!state.picked.includes(sessionId)) return;
-      publishMonitorQueue(removeMonitorQueue(currentMonitorQueue(), sessionId, activeMonitorId), activeMonitorId, true);
-    }
-    function clearPicked() {
-      if (state.picked.length === 0) return;
-      publishMonitorQueue(clearMonitorQueue(currentMonitorQueue(), activeMonitorId), activeMonitorId, true);
-    }
-    function monitoredList(activeId, picked, unavailable = /* @__PURE__ */ new Set()) {
-      const queue = monitorQueue ?? seedMonitorQueue(picked, activeId, MAX_MONITORED);
-      return activeId ? visitMonitorQueue(queue, activeId, unavailable).order : [...queue.order];
-    }
-    function visitMonitored(activeId, unavailable) {
-      if (!activeId) return;
-      const initial = monitorQueue ?? seedMonitorQueue(state.picked, activeId, MAX_MONITORED);
-      const next = visitMonitorQueue(initial, activeId, unavailable);
-      publishMonitorQueue(next, activeId, false);
-    }
-    function subscribe3(fn) {
-      subs.add(fn);
-      return () => {
-        subs.delete(fn);
-      };
-    }
-    function useUi(key) {
-      return (0, import_react7.useSyncExternalStore)(subscribe3, () => state[key]);
-    }
-
-    // plugin/src/client/Picker.tsx
-    var import_jsx_runtime6 = require("react/jsx-runtime");
-    function workspaceLabel(w) {
-      const t = w.title?.trim();
-      if (t) return t;
-      const p = w.path ?? "";
-      const base2 = p.split(/[\\/]/).filter(Boolean).pop();
-      return base2 || p || "未分组";
-    }
-    function MonitorPicker({ useSessions, useSessionStatus, useWorkspaces, activeId }) {
+      if (proj?.tools > 0 && proj.tool) return proj.tool === "web_fetch" ? "reading" : activityOfTool(proj.tool);
+      if (status.running) return live ?? "working";
+      if (proj?.bg > 0) return "background";
+      if (end && now - end.at < 8e3) return end.result;
+      return sleep ? "sleep" : "idle";
+    }
+    function Companion({ useSessions, useSessionStatus }) {
+      const enabled = useDock().enabled;
       const list = useSessions((s) => s);
-      const status = useSessionStatus((m) => m);
-      const wsSnap = useWorkspaces((s) => s);
-      const picked = useUi("picked");
-      const sleepMinutes = useUi("sleepMinutes");
-      const [openWs, setOpenWs] = (0, import_react8.useState)(null);
-      const [now, setNow] = (0, import_react8.useState)(() => Date.now());
-      (0, import_react8.useEffect)(() => {
-        const id2 = window.setInterval(() => setNow(Date.now()), 5e3);
-        return () => window.clearInterval(id2);
-      }, []);
-      const agents = (0, import_react8.useMemo)(
-        () => deriveAgents(list, status, now, sleepMinutes),
-        [list, status, now, sleepMinutes]
-      );
-      const agentById = (0, import_react8.useMemo)(() => new Map(agents.map((a) => [a.id, a])), [agents]);
-      const groups = (0, import_react8.useMemo)(() => {
-        const items = wsSnap?.items ?? [];
-        const byId = list?.byId ?? {};
-        const out = [];
-        const claimed = /* @__PURE__ */ new Set();
-        for (const w of items) {
-          const ids = (w.sessionIds ?? []).filter((id2) => {
-            const row2 = byId[id2];
-            return row2 !== void 0 && !row2.blank;
-          });
-          if (ids.length === 0) continue;
-          for (const id2 of ids) claimed.add(id2);
-          out.push({
-            key: w.workspaceId ?? w.path ?? "ws-" + out.length,
-            label: workspaceLabel(w),
-            ids
-          });
-        }
-        const stray = (list?.ids ?? []).filter((id2) => {
-          const row2 = byId[id2];
-          return row2 !== void 0 && !row2.blank && !claimed.has(id2);
-        });
-        if (stray.length > 0) out.push({ key: "", label: "未分组", ids: stray });
-        return out;
-      }, [wsSnap, list]);
-      const activeGroup = (0, import_react8.useMemo)(() => {
-        if (activeId === void 0) return null;
-        return groups.find((g) => g.ids.includes(activeId))?.key ?? null;
-      }, [groups, activeId]);
-      const expanded = (0, import_react8.useMemo)(() => {
-        if (openWs) return openWs;
-        const init = /* @__PURE__ */ new Set();
-        if (activeGroup !== null) init.add(activeGroup);
-        return init;
-      }, [openWs, activeGroup]);
-      const toggleWs = (key) => {
-        const next = new Set(expanded);
-        if (next.has(key)) next.delete(key);
-        else next.add(key);
-        setOpenWs(next);
-      };
-      const total = (activeId === void 0 ? 0 : 1) + picked.length;
-      const full = picked.length >= MAX_MONITORED - 1;
-      return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davf-picker", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davf-picker-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "选择要显示的对话" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "davf-picker-hint", children: [
-            "已选 ",
-            total,
-            "/",
-            MAX_MONITORED,
-            "（当前窗口自动在内，不用勾）"
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davf-picker-body", children: groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davf-picker-empty", children: "还没有可显示的对话。" }) : groups.map((g) => {
-          const isOpen = expanded.has(g.key);
-          const chosenCount = g.ids.filter((id2) => picked.includes(id2)).length;
-          return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davf-ws", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
-              "button",
-              {
-                className: `davf-ws-head${isOpen ? " is-open" : ""}`,
-                onClick: () => toggleWs(g.key),
-                children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "davf-ws-caret", children: isOpen ? "▾" : "▸" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "davf-ws-name", title: g.label, children: g.label }),
-                  /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "davf-ws-count", children: [
-                    chosenCount > 0 ? `${chosenCount}/` : "",
-                    g.ids.length
-                  ] })
-                ]
-              }
-            ),
-            isOpen ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davf-ws-body", children: g.ids.map((id2) => {
-              const a = agentById.get(id2);
-              const isActive = id2 === activeId;
-              const isPicked = picked.includes(id2);
-              const disabled = !isActive && !isPicked && full;
-              return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
-                "button",
-                {
-                  className: `davf-pick-row${isPicked ? " is-on" : ""}${isActive ? " is-active" : ""}`,
-                  disabled,
-                  title: disabled ? `最多显示 ${MAX_MONITORED} 个` : a?.name ?? id2,
-                  onClick: () => {
-                    if (isActive) return;
-                    togglePicked(id2);
-                  },
-                  children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: `davf-pick-box${isPicked ? " is-on" : ""}${isActive ? " is-active" : ""}`, children: isActive ? "·" : isPicked ? "✓" : "" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "davf-pick-name", children: a?.name ?? id2.slice(0, 10) }),
-                    isActive ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "davf-pick-tag", children: "当前" }) : null,
-                    a ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "davf-pick-act", children: ACTIVITY_LABEL[a.activity] }) : null
-                  ]
-                },
-                id2
-              );
-            }) }) : null
-          ] }, g.key || "stray");
-        }) })
-      ] });
+      const statuses = useSessionStatus((s) => s);
+      const id2 = enabled && list?.phase === "ready" ? activeSessionOf(list) : void 0;
+      if (!id2 || !list.byId[id2] || !statuses?.get) return null;
+      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Current, { id: id2, row: list.byId[id2], status: statuses.get(id2), proj: avatarProjectionOf(list, id2) }, id2);
     }
-
-    // plugin/src/client/AvatarPanel.tsx
-    var import_jsx_runtime7 = require("react/jsx-runtime");
-    function AvatarPanel(props) {
-      const tabInfo = props.useTabInfo?.();
-      const mode = useMainOverlayMode();
-      const [generation, setGeneration] = (0, import_react9.useState)(0);
-      const retryDelay = (0, import_react9.useRef)(1e3);
-      const retryTimer = (0, import_react9.useRef)(void 0);
-      const pending = (0, import_react9.useRef)(false);
-      const retry = (0, import_react9.useCallback)(() => {
-        if (!pending.current) return;
-        pending.current = false;
-        clearTimeout(retryTimer.current);
-        retryTimer.current = void 0;
-        setGeneration((old) => old + 1);
-      }, []);
-      const onTransientDisconnect = (0, import_react9.useCallback)(() => {
-        if (pending.current) return;
-        pending.current = true;
-        if (document.visibilityState === "visible" && document.hasFocus()) {
-          retryTimer.current = setTimeout(retry, retryDelay.current);
+    function Current({ id: id2, row: row2, status, proj }) {
+      const { side } = useDock();
+      const point = useAnchor(id2, side);
+      const [end, setEnd] = (0, import_react13.useState)();
+      const delta = (0, import_react13.useCallback)((_, change2) => {
+        if (change2?.kind === "replace" || change2?.kind === "append" && change2.entries?.some((x) => ["turn/start", "turn/end", "user/message"].includes(x.event?.type))) {
+          const now2 = Date.now();
+          setEnd((old) => settlement(old, change2, now2));
         }
-        retryDelay.current = Math.min(3e4, retryDelay.current * 2);
-      }, [retry]);
-      const onBridgeReady = (0, import_react9.useCallback)(() => {
-        retryDelay.current = 1e3;
-        pending.current = false;
-        clearTimeout(retryTimer.current);
-        retryTimer.current = void 0;
       }, []);
-      (0, import_react9.useEffect)(() => {
-        const onResume = () => {
-          if (pending.current && document.visibilityState === "visible" && document.hasFocus()) retry();
-        };
-        window.addEventListener("focus", onResume);
-        window.addEventListener("pageshow", onResume);
-        document.addEventListener("visibilitychange", onResume);
+      const phase = useLiveSignals([id2], delta).get(id2);
+      const minutes = useUi("sleepMinutes");
+      const [, tick] = (0, import_react13.useState)(0);
+      const now = Date.now();
+      const sleepAt = minutes > 0 && row2.updatedAt > 0 ? row2.updatedAt + minutes * 6e4 : Infinity;
+      const deadline = Math.min(...[sleepAt, (end?.at ?? 0) + 8e3, (proj?.errorAt ?? 0) + 8e3, Infinity].filter((t) => t > now));
+      (0, import_react13.useEffect)(() => {
+        if (!Number.isFinite(deadline)) return;
+        const timeout = setTimeout(() => tick((t) => t + 1), Math.max(1, deadline - Date.now() + 1));
+        return () => clearTimeout(timeout);
+      }, [deadline]);
+      const activity = chooseActivity({ ...status, running: status?.running ?? row2.running }, proj, phase, end, now, now >= sleepAt);
+      return point ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Pet, { point, activity }) : null;
+    }
+    var pool = ["excited", "laughing", "proud", "playful", "shy", "surprised", "approving", "humming", "celebrate"];
+    function Pet({ point, activity }) {
+      const { preview } = useDock();
+      const look2 = useDailyLook(), fps = useUi("fps");
+      const primary = (0, import_react13.useMemo)(() => ({ ...point, look: { ...look2, size: 80 } }), [point, look2]);
+      const [reduced2, setReduced] = (0, import_react13.useState)(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const [reaction, react] = (0, import_react13.useState)();
+      const [ask, show] = (0, import_react13.useState)(false), [paused, pause] = (0, import_react13.useState)(false), [error, fail] = (0, import_react13.useState)(false);
+      const last = (0, import_react13.useRef)(""), single = (0, import_react13.useRef)(), root = (0, import_react13.useRef)(null);
+      const urgent = ["waiting", "error", "system_error", "warning"].includes(activity);
+      (0, import_react13.useEffect)(() => {
+        const mq = matchMedia("(prefers-reduced-motion: reduce)");
+        const update2 = () => setReduced(mq.matches);
+        mq.addEventListener("change", update2);
         return () => {
-          clearTimeout(retryTimer.current);
-          window.removeEventListener("focus", onResume);
-          window.removeEventListener("pageshow", onResume);
-          document.removeEventListener("visibilitychange", onResume);
+          mq.removeEventListener("change", update2);
+          clearTimeout(single.current);
         };
-      }, [retry]);
-      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AvatarPanelBody, { ...props, mode: mode.place, paneId: tabInfo?.panel.id, openTab: tabInfo?.tab.actions.openTab, onTransientDisconnect, onBridgeReady }, generation);
-    }
-    function AvatarPanelBody({ useSessions, useSessionStatus, useWorkspaces, mode, paneId, openTab, onTransientDisconnect, onBridgeReady }) {
-      const overlayMode = useMainOverlayMode();
-      const mainBotSize = useUi("mainBotSize");
-      const picked = useUi("picked");
-      const look2 = useUi("look");
-      const messageLook = useUi("messageLook");
-      const [mainLookTarget, setMainLookTarget] = (0, import_react9.useState)("main");
-      const looks = useUi("looks");
-      const customizer = useUi("customizer");
-      const picker = useUi("picker");
-      const editTarget = useUi("editTarget");
-      const fps = useUi("fps");
-      const dwellMs = useUi("dwellMs");
-      const rotation3 = useUi("rotation");
-      const preset = useUi("preset");
-      const sleepMinutes = useUi("sleepMinutes");
-      const [isolationError, setIsolationError] = (0, import_react9.useState)(null);
-      const [retryKey, setRetryKey] = (0, import_react9.useState)(0);
-      const opaqueIds = (0, import_react9.useRef)(null);
-      if (opaqueIds.current === null) opaqueIds.current = createOpaqueIds();
-      const onIsolationUnavailable = (0, import_react9.useCallback)((reason, recoverable = false) => {
-        if (recoverable) {
-          onTransientDisconnect();
+      }, []);
+      (0, import_react13.useEffect)(() => {
+        if (urgent) {
+          if (preview) setDock({ preview: void 0 });
+          clearTimeout(single.current);
+          single.current = void 0;
+          react(void 0);
+          show(false);
+        }
+      }, [urgent, preview]);
+      (0, import_react13.useEffect)(() => {
+        if (!reaction) return;
+        const t = setTimeout(() => react(void 0), reaction === "happy" ? 1550 : 2600);
+        return () => clearTimeout(t);
+      }, [reaction]);
+      (0, import_react13.useEffect)(() => {
+        if (!ask) {
+          root.current?.querySelector(".grok-invite :focus")?.blur();
           return;
         }
-        setIsolationError(reason);
-      }, [onTransientDisconnect]);
-      const list = useSessions((s) => s);
-      const status = useSessionStatus((m) => m);
-      const archivedIds = useWorkspaces((s) => s?.archivedSessionIds);
-      const gridRef = (0, import_react9.useRef)(null);
-      const bodyRef = (0, import_react9.useRef)(null);
-      const [box, setBox] = (0, import_react9.useState)({ w: 0, h: 0 });
-      const activeId = (0, import_react9.useMemo)(() => activeSessionOf(list), [list]);
-      const unavailable = (0, import_react9.useMemo)(
-        () => unavailableSessionIds(list, activeId, monitoredList(void 0, picked), archivedIds),
-        [activeId, archivedIds, list, picked]
-      );
-      const shownIds = (0, import_react9.useMemo)(() => activeId ? monitoredList(activeId, picked, unavailable) : [], [activeId, picked, unavailable]);
-      const livePhases = useLiveSignals(shownIds);
-      (0, import_react9.useLayoutEffect)(() => visitMonitored(activeId, unavailable), [activeId, unavailable]);
-      const presetSlots = (0, import_react9.useMemo)(() => syncPresetSlots(shownIds), [shownIds]);
-      const [now, setNow] = (0, import_react9.useState)(() => Date.now());
-      (0, import_react9.useEffect)(() => {
-        const id2 = window.setInterval(() => setNow(Date.now()), 5e3);
-        return () => window.clearInterval(id2);
-      }, []);
-      const agents = (0, import_react9.useMemo)(
-        () => deriveAgents(list, status, now, sleepMinutes, livePhases),
-        [list, status, now, sleepMinutes, livePhases]
-      );
-      const agentById = (0, import_react9.useMemo)(() => new Map(agents.map((a) => [a.id, a])), [agents]);
-      const count = shownIds.length;
-      const lookFor = (0, import_react9.useCallback)(
-        (id2) => looks[id2] ?? presetLookAt(presetSlots.get(id2) ?? presetPositionFor(id2, shownIds.indexOf(id2)), look2, preset),
-        [looks, look2, shownIds, presetSlots, preset]
-      );
-      const [orientation, setOrientation] = (0, import_react9.useState)("landscape");
-      const grid = (0, import_react9.useMemo)(() => gridOf(count, orientation), [count, orientation]);
-      (0, import_react9.useEffect)(() => {
-        const el2 = bodyRef.current;
-        if (!el2 || typeof ResizeObserver === "undefined") return;
-        const ro2 = new ResizeObserver((entries) => {
-          const r = entries[0]?.contentRect;
-          if (!r) return;
-          setOrientation((prev) => orientationOf(r.width, r.height, prev));
-        });
-        ro2.observe(el2);
-        return () => ro2.disconnect();
-      }, []);
-      (0, import_react9.useLayoutEffect)(() => {
-        if (mode !== "sidebar") return;
-        const el2 = gridRef.current;
-        if (!el2 || typeof ResizeObserver === "undefined") return;
-        const update = (w, h) => {
-          if (w > 0 && h > 0) setBox((prev) => prev.w === w && prev.h === h ? prev : { w, h });
+        const outside = (e) => {
+          if (!root.current?.contains(e.target)) show(false);
         };
-        const initial = el2.getBoundingClientRect();
-        update(initial.width, initial.height);
-        const ro2 = new ResizeObserver((entries) => {
-          const r = entries[0]?.contentRect;
-          if (r) update(r.width, r.height);
-        });
-        ro2.observe(el2);
-        return () => ro2.disconnect();
-      }, [mode, customizer, picker, count, isolationError, retryKey]);
-      const kidsCount = (0, import_react9.useMemo)(() => {
-        const out = /* @__PURE__ */ new Map();
-        for (const id2 of shownIds) {
-          const n = countDescendants(list, id2);
-          if (n > 0) out.set(id2, n);
+        const esc = (e) => {
+          if (e.key === "Escape") show(false);
+        };
+        document.addEventListener("pointerdown", outside, true);
+        document.addEventListener("keydown", esc);
+        const t = paused ? void 0 : setTimeout(() => show(false), 6500);
+        return () => {
+          clearTimeout(t);
+          document.removeEventListener("pointerdown", outside, true);
+          document.removeEventListener("keydown", esc);
+        };
+      }, [ask, paused]);
+      function invite() {
+        clearTimeout(single.current);
+        single.current = void 0;
+        if (!urgent && !ask) {
+          pause(false);
+          fail(false);
+          show(true);
         }
-        return out;
-      }, [list, shownIds]);
-      const gap = 8;
-      const cellW = Math.max(40, (box.w || 320) / grid.cols - gap);
-      const cellH = Math.max(40, (box.h || 480) / grid.rows - gap);
-      const botSize = Math.round(Math.max(40, Math.min(260, Math.min(cellW, cellH - 34) * 0.92)));
-      const isolatedSnapshot = (0, import_react9.useMemo)(() => {
-        if (count === 0 || !opaqueIds.current) return null;
-        return snapshotForChild({
-          shownIds,
-          agentById,
-          kidsCount,
-          tokenFor: (id2) => opaqueIds.current.get(id2),
-          lookFor,
-          botSize,
-          customizer,
-          editTarget,
-          fps,
-          dwellMs,
-          rotation: rotation3,
-          cols: grid.cols,
-          rows: grid.rows
-        });
-      }, [retryKey, count, shownIds, agentById, kidsCount, lookFor, botSize, customizer, editTarget, fps, dwellMs, rotation3, grid]);
-      (0, import_react9.useEffect)(() => {
-        if (count > 0 && isolatedSnapshot === null) onIsolationUnavailable("隔离显示数据不可用");
-      }, [count, isolatedSnapshot, onIsolationUnavailable]);
-      return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-panel", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-bar", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-title", children: "活动 AI" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "davf-count", children: [
-            count,
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "davf-count-total", children: [
-              "/",
-              MAX_MONITORED
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+      }
+      const { mode } = useHeight();
+      const left = point.x + 40 < innerWidth / 2 ? point.x + 77 : point.x - 173;
+      return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "davf-g1-shell grok-companion", "data-testid": "companion", "data-height": mode, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-clip", style: { clipPath: point.mask }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-motion", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MainAnimationLayer, { primary, sessionKey: "companion", activity, reaction: urgent ? void 0 : preview ?? reaction, dragging: false, notifying: false, fps, reduced: reduced2 }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { ref: root, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-clip", style: { clipPath: point.mask }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-motion", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
             "button",
             {
               type: "button",
-              role: "switch",
-              "aria-label": "Bot 展示位置",
-              "aria-checked": mode === "main",
-              title: mode === "main" ? "切回侧栏 Bot" : "切到 DSH 主窗口",
-              className: "davf-g2-switch",
-              "data-testid": "g2-placement-switch",
-              onClick: () => {
-                if (mode === "main") {
-                  if (switchToSidebar()) {
-                    setMainLookTarget("main");
-                    patchUi({ customizer: false });
-                  }
+              "aria-label": "对话伴侣，单击摸头，双击换装",
+              "aria-expanded": ask,
+              className: "davf-g1-hit",
+              style: { inset: "auto", left: point.x, top: point.y, width: 80, height: 80, cursor: "pointer", WebkitTapHighlightColor: "transparent", userSelect: "none", touchAction: "manipulation" },
+              onDoubleClick: invite,
+              onClick: (e) => {
+                if (ask || urgent) return;
+                if (e.detail !== 1 || single.current !== void 0) {
+                  invite();
                   return;
                 }
-                const rect = gridRef.current?.getBoundingClientRect();
-                const size = mainBotSize;
-                const x = rect ? rect.left + rect.width / (2 * grid.cols) - size / 2 : window.innerWidth - 152;
-                const y = rect ? rect.top + rect.height / (2 * grid.rows) - size / 2 : 96;
-                switchToMain({ x, y }, paneId, openTab);
-                setMainLookTarget("main");
-                patchUi({ customizer: false, picker: false, editTarget: void 0 });
-              },
+                single.current = window.setTimeout(() => {
+                  single.current = void 0;
+                  react("happy");
+                }, 310);
+              }
+            }
+          ) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+            "div",
+            {
+              className: "grok-invite",
+              "aria-hidden": !ask,
+              role: "dialog",
+              "aria-label": "换装邀请",
+              style: { position: "absolute", left: Math.max(4, Math.min(left, innerWidth - 180)), top: Math.max(4, point.y - (mode === 1 ? 36 : 20)), width: 168, padding: 12, boxSizing: "border-box", borderRadius: 16, transformOrigin: point.x + 40 < innerWidth / 2 ? "0% 80%" : "100% 80%", background: "var(--dsw-alias-bg-layer-1,Canvas)", color: "var(--dsw-alias-label-primary,CanvasText)", boxShadow: "0 3px 18px #0002", pointerEvents: ask ? "auto" : "none", fontSize: 14 },
+              onMouseEnter: () => pause(true),
+              onMouseLeave: (e) => pause(e.currentTarget.contains(document.activeElement)),
+              onFocus: () => pause(true),
+              onBlur: (e) => pause(e.currentTarget.matches(":hover") || e.currentTarget.contains(e.relatedTarget)),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-g2-switch-track", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-g2-switch-thumb" }) }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-g2-switch-text", children: mode === "main" ? "回侧栏" : "主窗口" })
+                error ? "暂时无法打开侧栏" : "是要给我穿衣服吗？",
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 8 }, children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "davs-chip", style: { flex: 1 }, onClick: () => {
+                    setDock({ wardrobe: true });
+                    if (openWardrobeTab()) show(false);
+                    else {
+                      setDock({ wardrobe: false });
+                      fail(true);
+                    }
+                  }, children: error ? "重试" : "是" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "davs-chip", style: { flex: 1 }, onClick: () => {
+                    show(false);
+                    const choices = pool.filter((x) => x !== last.current);
+                    last.current = choices[Math.floor(Math.random() * choices.length)];
+                    react(last.current);
+                  }, children: "不是" })
+                ] })
               ]
             }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-capsule", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-              "button",
-              {
-                className: `davf-cap${picker ? " is-on" : ""}`,
-                title: "选择要显示在格子里的对话",
-                onClick: () => togglePanel("picker"),
-                children: "对话…"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-              "button",
-              {
-                className: `davf-cap${customizer ? " is-on" : ""}`,
-                title: "自定义外观",
-                onClick: () => togglePanel("customizer"),
-                children: "外观"
-              }
-            ),
-            picked.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "davf-cap davf-cap-quiet", title: "取消全部额外对话", onClick: clearPicked, children: "清空" }) : null
-          ] })
-        ] }),
-        mode === "main" && overlayMode.returnError ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { role: "status", className: "davf-g2-switch-error", children: overlayMode.returnError }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-body", ref: bodyRef, children: [
-          picker ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-            MonitorPicker,
-            {
-              useSessions,
-              useSessionStatus,
-              useWorkspaces,
-              activeId
-            }
-          ) : null,
-          customizer ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-            Customizer,
-            {
-              look: mode === "main" && mainLookTarget === "message" ? messageLook : editTarget === void 0 ? look2 : lookFor(editTarget),
-              target: editTarget,
-              targetName: editTarget === void 0 ? void 0 : agentById.get(editTarget)?.name,
-              targetIndex: editTarget === void 0 ? 0 : shownIds.indexOf(editTarget),
-              overridden: Object.keys(looks).length > 0,
-              mainBotSize,
-              showMainSize: mode === "main",
-              mainLookTarget,
-              onMainLookTarget: setMainLookTarget,
-              onLook: (next) => mode === "main" && mainLookTarget === "message" ? setMessageLook(next) : setLook(editTarget, next),
-              onReset: editTarget !== void 0 && looks[editTarget] ? () => resetLook(editTarget) : void 0
-            }
-          ) : null,
-          mode === "main" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-g2-placeholder" + (customizer || picker ? " is-compact" : ""), role: "status", children: [
-            !customizer && !picker ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ShutdownAnchor, {}) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-g2-placeholder-copy", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { className: "davf-g2-placeholder-title", children: "我在 DSH 桌面活动" }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-g2-placeholder-subtitle", children: "侧边栏可以关闭" }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-g2-placeholder-hint", children: "调整大小或外观，请点击上方「外观」" })
-            ] })
-          ] }) : isolationError ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-isolation-error", role: "status", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { children: [
-              "独立画面暂不可用：",
-              isolationError
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", onClick: () => {
-              opaqueIds.current?.clear();
-              setIsolationError(null);
-              setRetryKey((n) => n + 1);
-            }, children: "重试" })
-          ] }) : isolatedSnapshot ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-            IsolatedGrid,
-            {
-              snapshot: isolatedSnapshot,
-              containerRef: gridRef,
-              onUnavailable: onIsolationUnavailable,
-              onConnected: onBridgeReady,
-              controls: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-                IsolationControls,
-                {
-                  shownIds,
-                  displayNames: shownIds.map((id2) => ({ name: agentById.get(id2)?.name ?? "已关闭的对话", isChild: agentById.get(id2)?.isChild ?? false })),
-                  portraitSizes: isolatedSnapshot.rows.map((row2) => row2.look.size),
-                  cols: grid.cols,
-                  rows: grid.rows,
-                  customizer,
-                  editTarget,
-                  onEdit: (target) => patchUi({ editTarget: target }),
-                  onRemove: removePicked
-                }
-              )
-            },
-            retryKey
-          ) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "davf-isolation-empty", role: "status", children: activeId === void 0 ? "当前窗口未识别到对话，正在等待…" : count === 0 ? "暂无可显示的会话" : "正在准备独立画面…" })
-        ] })
-      ] });
-    }
-    function Customizer({
-      look: look2,
-      target,
-      targetName,
-      targetIndex,
-      overridden,
-      mainBotSize,
-      showMainSize,
-      mainLookTarget,
-      onMainLookTarget,
-      onLook,
-      onReset
-    }) {
-      const editingGlobal = target === void 0;
-      const editingMessage = showMainSize && mainLookTarget === "message";
-      const preset = useUi("preset");
-      return (
-        /* 和监视选择器用同一个大矩形框：视觉上两个面板是一对，
-           而不是「一个框里一个裸列表」。 */
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-picker davf-custbox", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-picker-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: editingMessage ? "外观 · 消息 Bot" : editingGlobal ? "外观 · 全局" : `外观 · ${targetName ?? "这个 agent"}` }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-picker-hint", children: editingMessage ? "仅编辑消息 Bot 外观" : editingGlobal ? overridden ? "已单独设置的 agent 不受影响" : "整排按顺位自动分配" : targetIndex > 0 ? `第 ${targetIndex + 1} 格顺位 · 只改这一个` : "只改这一个" }),
-            !editingMessage && onReset ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "davf-cap davf-cap-quiet", title: "恢复成顺位预设", onClick: onReset, children: "恢复顺位" }) : null
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-picker-body davf-custbody", children: [
-            showMainSize ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "davf-main-size", "data-block": "main-bot-size", "aria-label": "主窗口 Bot 尺寸设置", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("label", { className: "davf-main-size-label", htmlFor: "davf-main-bot-size", children: "尺寸 · 仅主窗口 Bot" }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-main-size-control", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-                    "input",
-                    {
-                      id: "davf-main-bot-size",
-                      type: "range",
-                      min: MIN_MAIN_BOT_SIZE,
-                      max: MAX_MAIN_BOT_SIZE,
-                      step: "1",
-                      value: mainBotSize,
-                      "aria-valuetext": `${mainBotSize} 像素`,
-                      onChange: (e) => setMainBotSize(Number(e.currentTarget.value))
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "davf-cust-note", children: [
-                    MIN_MAIN_BOT_SIZE,
-                    "–",
-                    MAX_MAIN_BOT_SIZE,
-                    " px · 默认 96；侧栏自动适配"
-                  ] })
-                ] })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-look-target", role: "group", "aria-label": "外观编辑目标", "data-testid": "g3-look-target", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
-                  "button",
-                  {
-                    type: "button",
-                    className: "davf-look-target-choice",
-                    "aria-pressed": mainLookTarget === "main",
-                    onClick: () => onMainLookTarget("main"),
-                    children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { children: "主 Bot" }),
-                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: "当前监控窗口" })
-                    ]
-                  }
-                ),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
-                  "button",
-                  {
-                    type: "button",
-                    className: "davf-look-target-choice",
-                    "aria-pressed": mainLookTarget === "message",
-                    onClick: () => onMainLookTarget("message"),
-                    children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { children: "消息 Bot" }),
-                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: "监控其他窗口" })
-                    ]
-                  }
-                )
-              ] })
-            ] }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-cust-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-cust-label", children: "形状" }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "davf-shapes", children: Object.entries(SHAPE_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
-                "button",
-                {
-                  className: `davf-shape${look2.shape === id2 ? " is-on" : ""}`,
-                  title: inShapePreset(id2, preset) ? label : `${label}（不参与顺位，只能手动选）`,
-                  onClick: () => onLook({ ...look2, shape: id2 }),
-                  children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Bot, { state: "idle", look: { ...look2, shape: id2, size: 30 }, frozenAt: 1.1, paper: "transparent" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: label })
-                  ]
-                },
-                id2
-              )) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-cust-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-cust-label", children: "配色" }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "davf-colors", children: Object.entries(COLOR_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-                "button",
-                {
-                  className: `davf-color${look2.color === id2 ? " is-on" : ""}`,
-                  title: label,
-                  style: { background: inkOf(id2) },
-                  onClick: () => onLook({ ...look2, color: id2 })
-                },
-                id2
-              )) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-cust-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-cust-label", children: "表情" }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-chips davf-expressions", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(BalancedChips, { count: Object.keys(EXPRESSION_OPTIONS).length, className: "davf-expression-options", children: Object.entries(EXPRESSION_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-                  "button",
-                  {
-                    className: `davf-chip${look2.expression === id2 ? " is-on" : ""}`,
-                    title: label,
-                    onClick: () => onLook({ ...look2, expression: id2 }),
-                    children: label
-                  },
-                  id2
-                )) }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "davf-cust-note", title: "其余状态的表情是逐帧量出来的动画，不能被覆盖", children: "平时仅空闲时可见" })
-              ] })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "davf-cust-note davf-cust-foot", children: [
-              "调外观时作用对象会切到静止姿态，否则看不出变化；其余格子照常反映真实状态。",
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("br", {}),
-              "帧率和动画轮播在「设置 → 插件 → 活动 AI」。"
-            ] })
-          ] })
-        ] })
-      );
-    }
-
-    // plugin/src/client/GuideIcon.tsx
-    var import_jsx_runtime8 = require("react/jsx-runtime");
-    var FILL = 1.58;
-    var ICON_LOOK = { ...DEFAULT_LOOK, expression: "attentif" };
-    function GuideIcon({ size = 22, className }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-        "span",
-        {
-          className,
-          style: {
-            display: "grid",
-            placeItems: "center",
-            width: size,
-            height: size,
-            overflow: "hidden"
-          },
-          children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-            "span",
-            {
-              style: {
-                width: size,
-                height: size,
-                display: "grid",
-                placeItems: "center",
-                // 图标一律用宿主的文字色，不读外观配色
-                color: "currentColor"
-              },
-              children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { display: "block", transform: `scale(${FILL})`, transformOrigin: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-                Bot,
-                {
-                  state: "idle",
-                  look: { ...ICON_LOOK, size },
-                  paper: "transparent",
-                  ink: "currentColor",
-                  frozenAt: 0.9
-                }
-              ) })
-            }
-          )
-        }
-      );
-    }
-
-    // plugin/src/client/MainOverlayG2.tsx
-    var import_react12 = require("react");
-
-    // plugin/src/client/overlaySessionData.ts
-    var EMPTY = { ready: false, otherCount: 0, otherChildCount: 0, pending: [] };
-    function deriveOverlaySessionData(list, statuses, picked, archivedIds, now, sleepMinutes, livePhases) {
-      if (!list || list.phase !== "ready" || !Array.isArray(list.ids) || !list.byId || !statuses || typeof statuses.get !== "function") return EMPTY;
-      const activeId = activeSessionOf(list);
-      if (!activeId || !list.ids.includes(activeId)) return { ...EMPTY, ready: true };
-      const unavailable = unavailableSessionIds(list, activeId, monitoredList(void 0, [...picked]), archivedIds);
-      const shown = monitoredList(activeId, [...picked], unavailable);
-      const others = shown.filter((id2) => id2 !== activeId && !!list.byId[id2] && !unavailable.has(id2));
-      const agents = deriveAgents(list, statuses, now, sleepMinutes, livePhases);
-      const byId = new Map(agents.map((a) => [a.id, a]));
-      const row2 = byId.get(activeId);
-      const pending = others.filter((id2) => !!statuses?.get(id2)?.pendingInteraction).map((id2) => ({ id: id2, name: byId.get(id2)?.name ?? list.byId[id2]?.displayTitle?.trim() ?? id2.slice(0, 8) }));
-      return {
-        ready: true,
-        activeId,
-        main: row2 ? { name: row2.name, activity: row2.activity, childCount: countDescendants(list, activeId) } : void 0,
-        otherCount: others.length,
-        otherChildCount: others.reduce((sum, id2) => sum + countDescendants(list, id2), 0),
-        pending
-      };
-    }
-
-    // plugin/src/client/OverlayBotMeta.tsx
-    var import_react10 = require("react");
-    var import_jsx_runtime9 = require("react/jsx-runtime");
-    var base = {
-      color: "var(--dsw-alias-label-primary,#242424)",
-      fontFamily: "inherit",
-      textShadow: "0 1px 1px var(--dsw-alias-bg-layer-1,#fff)",
-      pointerEvents: "none",
-      textAlign: "center",
-      paddingBottom: 3
-    };
-    var pill = {
-      boxSizing: "border-box",
-      width: "min(82px, calc(100% - 8px))",
-      minWidth: 0,
-      height: 16,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
-      borderRadius: 999,
-      border: "1px solid var(--dsw-alias-border-subtle,#d6d8dd)",
-      background: "var(--dsw-alias-bg-layer-1,rgba(255,255,255,.92))",
-      padding: "0 3px",
-      fontSize: 9,
-      lineHeight: "14px",
-      textAlign: "center"
-    };
-    function Title({ text, fullTitle = text }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { title: fullTitle, style: {
-        display: "block",
-        width: "calc(100% - 8px)",
-        margin: "0 auto",
-        fontSize: 12.5,
-        fontWeight: 600,
-        lineHeight: "18px",
-        height: 18,
-        textAlign: "center",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
-      }, children: text });
-    }
-    function Status({ label, activity }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { style: { ...pill, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 2 }, title: label, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { "aria-hidden": "true", style: {
-          width: 6,
-          height: 6,
-          flexShrink: 0,
-          borderRadius: "50%",
-          background: ACTIVITY_PRESENTATION[activity].color
-        } }),
-        label
-      ] });
-    }
-    function MetaRow({ label, activity, children }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, marginTop: 4 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Status, { label, activity }),
-        children > 0 ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { style: { ...pill, display: "inline-flex", alignItems: "center", justifyContent: "center" }, title: "子代理：" + children, children: [
-          "×",
-          children,
-          " 子代理"
-        ] }) : null
-      ] });
-    }
-    function PendingRow({ items, reduceMotion }) {
-      const nodes = (0, import_react10.useRef)(/* @__PURE__ */ new Map());
-      const previous = (0, import_react10.useRef)(null);
-      const visible = items.slice(0, 2);
-      const ids = visible.map((item) => item.id).join("|");
-      (0, import_react10.useLayoutEffect)(() => {
-        const next = visible.map((item) => ({ id: item.id, top: nodes.current.get(item.id)?.getBoundingClientRect().top ?? 0 }));
-        const prior = previous.current;
-        if (prior && !reduceMotion && prior.some((item) => !next.some((row2) => row2.id === item.id))) {
-          for (const row2 of next) {
-            const el2 = nodes.current.get(row2.id);
-            if (!el2 || typeof el2.animate !== "function") continue;
-            const before = prior.find((item) => item.id === row2.id);
-            const from = before ? before.top - row2.top : 20;
-            if (Math.abs(from) > 0.5) el2.animate([
-              { transform: "translateY(" + from + "px)", opacity: before ? 1 : 0.25 },
-              { transform: "translateY(0)", opacity: 1 }
-            ], { duration: 250, easing: "ease-out" });
-          }
-        }
-        previous.current = next;
-      }, [ids, reduceMotion]);
-      if (visible.length === 0) return null;
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { "data-testid": "overlay-message-pending", style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, marginTop: 4 }, children: visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-        "span",
-        {
-          ref: (node) => {
-            if (node) nodes.current.set(item.id, node);
-            else nodes.current.delete(item.id);
-          },
-          "data-session": item.id,
-          style: { ...pill, display: "block" },
-          title: item.name + " · 等待你处理",
-          "aria-label": item.name + " 等待你处理",
-          children: item.name.slice(0, 6)
-        },
-        item.id
-      )) });
-    }
-    function MainBotMeta({ data }) {
-      if (!data.main) return null;
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { "data-testid": "overlay-main-meta", style: base, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { text: data.main.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MetaRow, { label: ACTIVITY_PRESENTATION[data.main.activity].label, activity: data.main.activity, children: data.main.childCount })
-      ] });
-    }
-    function MessageBotMeta({ data, reduceMotion, compact = false }) {
-      if (!data.ready || !data.activeId) return null;
-      const fullTitle = "监控其他窗口 " + data.otherCount;
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { "data-testid": "overlay-message-meta", style: base, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { text: compact ? "监控 " + data.otherCount : fullTitle, fullTitle }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PendingRow, { items: data.pending, reduceMotion })
-      ] });
-    }
-
-    // plugin/src/client/MainOverlayG1.tsx
-    var import_react11 = require("react");
-    var import_jsx_runtime10 = require("react/jsx-runtime");
-    var SIZE = 96;
-    function safeOverlayTop() {
-      const css = getComputedStyle(document.documentElement);
-      const value = (name) => Number.parseFloat(css.getPropertyValue(name)) || 0;
-      return Math.max(40, value("--dsh-frame-top-clearance"), value("--dsh-frame-overlay-top"), value("--dsh-frame-chrome-top")) + 8;
-    }
-    function clampOverlay(point, size = SIZE) {
-      return {
-        x: Math.max(0, Math.min(point.x, Math.max(0, window.innerWidth - size))),
-        y: Math.max(safeOverlayTop(), Math.min(point.y, Math.max(safeOverlayTop(), window.innerHeight - size)))
-      };
-    }
-
-    // plugin/src/client/MainOverlayG2.tsx
-    var import_jsx_runtime11 = require("react/jsx-runtime");
-    var POSITION_KEY = "dsh-agents-bot:main-position-v1";
-    var SECONDARY_RATIO = 0.6;
-    var SECONDARY_GAP = 8 * 0.7;
-    var VISIBLE_BOTTOM = 0.85;
-    var overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-    var MAIN_META_FOOTER = 64;
-    var messageMetaFooter = (pending) => pending > 1 ? 64 : pending > 0 ? 44 : 24;
-    var mainMetaWidthOf = (size) => Math.max(112, size - 8);
-    var messageMetaWidthOf = (small) => Math.max(86, Math.min(96, small));
-    var isLateral = (main, p, size, small) => p.x >= main.x + size || p.x + small <= main.x;
-    var smallVisualShiftOf = (main, p, size, small) => {
-      const inward = size * 0.095;
-      return p.x >= main.x + size ? { x: -inward, y: 0 } : p.x + small <= main.x ? { x: inward, y: 0 } : p.y >= main.y + size ? { x: 0, y: -inward } : { x: 0, y: inward };
-    };
-    var messageMetaLeftOf = (main, p, size, small, width) => p.x + small / 2 + smallVisualShiftOf(main, p, size, small).x - width / 2;
-    function secondaryPosition(main, size, viewport, top, inputs = [], withMeta = false, pendingCount = 0) {
-      const small = size * SECONDARY_RATIO;
-      const gap = SECONDARY_GAP;
-      const mainInfoWidth = mainMetaWidthOf(size), smallInfoWidth = messageMetaWidthOf(small);
-      const smallFooter = messageMetaFooter(pendingCount);
-      const mainInfo = { x: main.x + (size - mainInfoWidth) / 2, y: main.y + size + 3, width: mainInfoWidth, height: MAIN_META_FOOTER - 3 };
-      const smallInfo = (p) => ({
-        x: messageMetaLeftOf(main, p, size, small, smallInfoWidth),
-        y: (isLateral(main, p, size, small) ? main.y + size : p.y + small) + 3,
-        width: smallInfoWidth,
-        height: smallFooter - 3
-      });
-      const verticalX = Math.max(
-        (smallInfoWidth - small) / 2,
-        Math.min(main.x + (size - small) / 2, viewport.width - (smallInfoWidth + small) / 2)
-      );
-      const choices = [
-        { x: main.x + size + gap, y: main.y + (size - small) * VISIBLE_BOTTOM },
-        { x: main.x - small - gap, y: main.y + (size - small) * VISIBLE_BOTTOM },
-        { x: verticalX, y: main.y - small - (withMeta ? smallFooter : 0) - gap },
-        { x: verticalX, y: main.y + size + (withMeta ? MAIN_META_FOOTER + size * 0.095 : 0) + gap }
-      ];
-      const within = (p) => {
-        const info = smallInfo(p);
-        return p.x >= 0 && p.y >= top && p.x + small <= viewport.width && (!withMeta || info.x >= 0 && info.x + info.width <= viewport.width && info.y >= top && info.y + info.height <= viewport.height) && (!withMeta || p.y + small <= viewport.height);
-      };
-      const separated = (p) => {
-        const mainBot = { ...main, width: size, height: size }, smallBot = { ...p, width: small, height: small };
-        const shift = smallVisualShiftOf(main, p, size, small);
-        const drawnSmall = { x: p.x + shift.x, y: p.y + shift.y, width: small, height: small };
-        return !overlaps(mainBot, smallBot) && (!withMeta || !overlaps(mainInfo, drawnSmall) && !overlaps(mainBot, smallInfo(p)) && !overlaps(mainInfo, smallInfo(p)));
-      };
-      const clear = (p) => inputs.every((input) => !overlaps({ ...p, width: small, height: small }, input));
-      const viable = choices.filter((p) => within(p) && separated(p));
-      const chosen = viable.find(clear) ?? viable[0];
-      if (chosen) return chosen;
-      const fallback = choices.map((p) => ({
-        x: Math.max(0, Math.min(p.x, viewport.width - small)),
-        y: Math.max(top, Math.min(p.y, viewport.height - small - (withMeta ? smallFooter : 0)))
-      }));
-      return fallback.find((p) => within(p) && separated(p) && clear(p)) ?? fallback.find((p) => within(p) && separated(p)) ?? fallback.find((p) => !overlaps({ ...p, width: small, height: small }, { ...main, width: size, height: size })) ?? fallback[0];
-    }
-    function readPosition(raw) {
-      if (!raw) return null;
-      try {
-        const v = JSON.parse(raw);
-        return v && typeof v === "object" && !Array.isArray(v) && typeof v.x === "number" && Number.isFinite(v.x) && typeof v.y === "number" && Number.isFinite(v.y) ? { x: v.x, y: v.y } : null;
-      } catch {
-        return null;
-      }
-    }
-    function storedPosition() {
-      try {
-        return readPosition(localStorage.getItem(POSITION_KEY));
-      } catch {
-        return null;
-      }
-    }
-    function savePosition(p) {
-      try {
-        localStorage.setItem(POSITION_KEY, JSON.stringify(p));
-      } catch {
-      }
-    }
-    function MainOverlayG2({ useSessions, useSessionStatus, useWorkspaces } = {}) {
-      const mode = useMainOverlayMode();
-      if (mode.place !== "main") return null;
-      if (useSessions && useSessionStatus && useWorkspaces) return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        LiveOverlayBot,
-        {
-          origin: mode.origin,
-          returnError: mode.returnError,
-          useSessions,
-          useSessionStatus,
-          useWorkspaces
-        }
-      );
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ActiveBot, { origin: mode.origin, returnError: mode.returnError, data: null });
-    }
-    function LiveOverlayBot({ origin: origin2, returnError, useSessions, useSessionStatus, useWorkspaces }) {
-      const list = useSessions((s) => s);
-      const status = useSessionStatus((s) => s);
-      const archived = useWorkspaces((s) => s?.archivedSessionIds);
-      const picked = useUi("picked");
-      const sleepMinutes = useUi("sleepMinutes");
-      const liveId = activeSessionOf(list);
-      const livePhases = useLiveSignals(liveId ? [liveId] : []);
-      const [now, setNow] = (0, import_react12.useState)(() => Date.now());
-      (0, import_react12.useEffect)(() => {
-        const timer = window.setInterval(() => setNow(Date.now()), 5e3);
-        return () => window.clearInterval(timer);
-      }, []);
-      const data = (0, import_react12.useMemo)(
-        () => deriveOverlaySessionData(list, status, picked, archived, now, sleepMinutes, livePhases),
-        [list, status, picked, archived, now, sleepMinutes, livePhases]
-      );
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ActiveBot, { origin: origin2, returnError, data });
-    }
-    function ActiveBot({ origin: origin2, returnError, data }) {
-      const look2 = useUi("look");
-      const messageLook = useUi("messageLook");
-      const rotation3 = useUi("rotation");
-      const fps = useUi("fps");
-      const size = useUi("mainBotSize");
-      const [position, setPosition] = (0, import_react12.useState)(() => clampOverlay(storedPosition() ?? origin2 ?? { x: window.innerWidth - 152, y: 96 }, size));
-      const [reduceMotion, setReduceMotion] = (0, import_react12.useState)(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      const drag = (0, import_react12.useRef)(null);
-      const [dragging, setDragging] = (0, import_react12.useState)(false);
-      const dragInputs = (0, import_react12.useRef)(null);
-      const clampMain = (0, import_react12.useCallback)((p) => {
-        const next = clampOverlay(p, size);
-        if (!data?.ready) return next;
-        const inset = Math.max(0, (mainMetaWidthOf(size) - size) / 2);
-        return {
-          x: Math.max(inset, Math.min(next.x, Math.max(inset, window.innerWidth - size - inset))),
-          y: Math.min(next.y, Math.max(safeOverlayTop(), window.innerHeight - size - MAIN_META_FOOTER))
-        };
-      }, [size, data?.ready]);
-      const clamp = (0, import_react12.useCallback)(() => setPosition((p) => ({ ...clampMain(p) })), [clampMain]);
-      (0, import_react12.useEffect)(() => {
-        const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const update = () => setReduceMotion(query.matches);
-        query.addEventListener("change", update);
-        return () => query.removeEventListener("change", update);
-      }, []);
-      (0, import_react12.useEffect)(() => {
-        clamp();
-        const frame = requestAnimationFrame(clamp);
-        const short = window.setTimeout(clamp, 120);
-        const long = window.setTimeout(clamp, 600);
-        window.addEventListener("resize", clamp);
-        document.addEventListener("DOMContentLoaded", clamp);
-        window.addEventListener("load", clamp);
-        return () => {
-          cancelAnimationFrame(frame);
-          clearTimeout(short);
-          clearTimeout(long);
-          window.removeEventListener("resize", clamp);
-          document.removeEventListener("DOMContentLoaded", clamp);
-          window.removeEventListener("load", clamp);
-        };
-      }, [clamp]);
-      const commit = (p) => {
-        const next = clampMain(p);
-        setPosition(next);
-        savePosition(next);
-      };
-      const inputBounds = dragInputs.current ?? Array.from(document.querySelectorAll('textarea, input, [contenteditable="true"], [role="textbox"]')).filter((el2) => el2.getClientRects().length > 0 && !el2.closest(".davf-g1-shell")).map((el2) => {
-        const r = el2.getBoundingClientRect();
-        return { x: r.x, y: r.y, width: r.width, height: r.height };
-      });
-      const smallSize = size * SECONDARY_RATIO;
-      const small = secondaryPosition(position, size, { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }, safeOverlayTop(), inputBounds, !!data?.ready, data?.pending.length ?? 0);
-      const smallVisualShift = smallVisualShiftOf(position, small, size, smallSize);
-      const activity = data?.main?.activity ?? "idle";
-      const mainRotation = rotation3[activity];
-      const messageRotation = rotation3.idle;
-      const mainState = mainRotation?.[0]?.state ?? ACTIVITY_STATE[activity];
-      const mainMetaWidth = mainMetaWidthOf(size);
-      const smallMetaWidth = messageMetaWidthOf(smallSize);
-      const smallMetaLeft = messageMetaLeftOf(position, small, size, smallSize, smallMetaWidth);
-      const smallMetaTop = (isLateral(position, small, size, smallSize) ? position.y + size : small.y + smallSize) + 3;
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "davf-g1-shell", "data-testid": "main-overlay-g2", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-          MainAnimationLayer,
-          {
-            primary: { ...position, look: { ...look2, size } },
-            secondary: { x: small.x + smallVisualShift.x, y: small.y + smallVisualShift.y, look: { ...messageLook, size: smallSize } },
-            sessionKey: data?.activeId ?? "primary",
-            activity,
-            dragging,
-            notifying: !!data?.pending.length,
-            fps,
-            reduced: reduceMotion
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "davf-g1-entity", style: { left: position.x, top: position.y, width: size, height: size, ["--davf-main-size"]: `${size}px` }, "data-x": position.x, "data-y": position.y, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "davf-g1-hit",
-              "aria-label": "主 Bot，拖动或用方向键移动，Esc 退出焦点",
-              "data-testid": "main-overlay-g2-hit",
-              onKeyDown: (e) => {
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  e.currentTarget.blur();
-                  return;
-                }
-                const step = e.shiftKey ? 24 : 8;
-                const move = { ArrowLeft: { x: -step, y: 0 }, ArrowRight: { x: step, y: 0 }, ArrowUp: { x: 0, y: -step }, ArrowDown: { x: 0, y: step } };
-                const delta = move[e.key];
-                if (delta) {
-                  e.preventDefault();
-                  commit({ x: position.x + delta.x, y: position.y + delta.y });
-                }
-              },
-              onPointerDown: (e) => {
-                if (e.button !== 0) return;
-                drag.current = { id: e.pointerId, start: { x: e.clientX, y: e.clientY }, origin: position, moved: false };
-                dragInputs.current = inputBounds;
-                e.currentTarget.setPointerCapture(e.pointerId);
-                e.preventDefault();
-              },
-              onPointerMove: (e) => {
-                const d = drag.current;
-                if (!d || d.id !== e.pointerId) return;
-                const dx = e.clientX - d.start.x, dy = e.clientY - d.start.y;
-                if (Math.hypot(dx, dy) > 4) {
-                  d.moved = true;
-                  setDragging(true);
-                }
-                setPosition(clampMain({ x: d.origin.x + dx, y: d.origin.y + dy }));
-              },
-              onPointerUp: (e) => {
-                const d = drag.current;
-                if (!d || d.id !== e.pointerId) return;
-                drag.current = null;
-                setDragging(false);
-                dragInputs.current = null;
-                setPosition((p) => ({ ...p }));
-                if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-                if (d.moved) savePosition(clampMain({ x: d.origin.x + e.clientX - d.start.x, y: d.origin.y + e.clientY - d.start.y }));
-              },
-              onPointerCancel: () => {
-                drag.current = null;
-                dragInputs.current = null;
-                setDragging(false);
-                setPosition((p) => ({ ...p }));
-              },
-              onLostPointerCapture: () => {
-                drag.current = null;
-                dragInputs.current = null;
-                setDragging(false);
-              }
-            }
-          ),
-          returnError ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "davf-g2-error", role: "status", children: returnError }) : null
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { "data-testid": "main-overlay-g2-small", "aria-hidden": "true", style: { position: "absolute", left: small.x, top: small.y, width: smallSize, height: smallSize, pointerEvents: "none" } }),
-        data?.ready ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: {
-          position: "absolute",
-          left: Math.max(0, Math.min(position.x + (size - mainMetaWidth) / 2, window.innerWidth - mainMetaWidth)),
-          top: position.y + size + 3,
-          width: mainMetaWidth,
-          pointerEvents: "none"
-        }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MainBotMeta, { data }) }) : null,
-        data?.ready ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: {
-          position: "absolute",
-          left: Math.max(0, Math.min(smallMetaLeft, window.innerWidth - smallMetaWidth)),
-          top: smallMetaTop,
-          width: smallMetaWidth,
-          pointerEvents: "none"
-        }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MessageBotMeta, { data, reduceMotion, compact: smallMetaWidth < 96 }) }) : null
-      ] });
-    }
-
-    // plugin/src/client/Settings.tsx
-    var import_react13 = require("react");
-    var import_jsx_runtime12 = require("react/jsx-runtime");
-    var ANIMATION_LABEL = new Map(ANIMATION_OPTIONS.map((o) => [o.id, o.label]));
-    function ConfirmButton({
-      className,
-      label,
-      confirmLabel,
-      title,
-      onConfirm
-    }) {
-      const [armed, setArmed] = (0, import_react13.useState)(false);
-      (0, import_react13.useEffect)(() => {
-        if (!armed) return;
-        const id2 = setTimeout(() => setArmed(false), 3e3);
-        return () => clearTimeout(id2);
-      }, [armed]);
-      return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-        "button",
-        {
-          className: `${className ?? ""}${armed ? " is-armed" : ""}`,
-          title: armed ? "再点一次才会执行" : title,
-          onClick: () => {
-            if (!armed) {
-              setArmed(true);
-              return;
-            }
-            setArmed(false);
-            onConfirm();
-          },
-          children: armed ? confirmLabel : label
-        }
-      );
-    }
-    function SettingsPage() {
-      return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(OfficialSettings, {});
-    }
-    function OfficialSettings() {
-      const fps = useUi("fps");
-      const dwellMs = useUi("dwellMs");
-      const sleepMinutes = useUi("sleepMinutes");
-      const look2 = useUi("look");
-      const previewShape = useUi("previewShape");
-      const previewColor = useUi("previewColor");
-      const previewExpression = useUi("previewExpression");
-      const previewLook = { ...look2, shape: previewShape ?? look2.shape, color: previewColor ?? look2.color, expression: previewExpression ?? look2.expression };
-      return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(OfficialPreview, { look: previewLook }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-section", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h4", { className: "davs-title", children: "外观" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "davs-desc", children: "官方动作会随活动自动变化；待机时使用默认表情。" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { children: "形状" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(BalancedChips, { count: Object.keys(SHAPE_OPTIONS).length, children: Object.entries(SHAPE_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: `davs-chip${resolveOfficialShape(look2.shape) === id2 ? " is-on" : ""}`, onClick: () => {
-            setLook(void 0, { ...look2, shape: id2 });
-            setPreviewShape(null);
-          }, children: label }, id2)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { children: "颜色" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-chips", children: Object.entries(COLOR_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: `davs-chip${look2.color === id2 ? " is-on" : ""}`, onClick: () => {
-            setLook(void 0, { ...look2, color: id2 });
-            setPreviewColor(null);
-          }, style: { borderBottomColor: inkOf(id2) }, children: label }, id2)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { children: "默认表情" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(BalancedChips, { count: Object.keys(EXPRESSION_OPTIONS).length, children: Object.entries(EXPRESSION_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: `davs-chip${resolveOfficialExpression(look2.expression) === id2 ? " is-on" : ""}`, onClick: () => {
-            setLook(void 0, { ...look2, expression: id2 });
-            setPreviewExpression(null);
-          }, children: label }, id2)) })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PresetSection, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("details", { className: "davs-section", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("summary", { children: "高级设置" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-section", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h4", { className: "davs-title", children: "休眠" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-chips", children: SLEEP_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: `davs-chip${sleepMinutes === o.id ? " is-on" : ""}`, onClick: () => setSleepMinutes(o.id), children: o.label }, o.id)) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-section", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h4", { className: "davs-title", children: "帧率" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-chips", children: FPS_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: `davs-chip${fps === o.id ? " is-on" : ""}`, onClick: () => setFps(o.id), children: o.label }, o.id)) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-section", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h4", { className: "davs-title", children: "侧栏状态切换缓冲" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "davs-desc", children: "减少短任务造成的快速闪切，不改变官方动作。仅作用于侧栏；关闭后直接跟随实时活动。" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-chips", children: DWELL_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: `davs-chip${dwellMs === o.id ? " is-on" : ""}`, onClick: () => setDwellMs(o.id), children: o.label }, o.id)) })
-          ] })
-        ] })
-      ] });
-    }
-    function OfficialPreview({ look: look2 }) {
-      const [state2, choose] = (0, import_react13.useState)("idle");
-      const labels = { Lifecycle: "活动状态", Reactions: "情绪反应", Morphs: "变形特效", Product: "产品动作", Brand: "品牌展示" };
-      return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-preview", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-preview-bot", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Bot, { state: state2, look: { ...look2, size: PREVIEW_SIZE }, paper: "transparent" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "davs-state-browser", "aria-label": "官方状态预览", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h4", { className: "davs-title", children: "官方状态预览" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "davs-desc", children: "点击状态即可预览；实际使用时由 DSH 活动自动选择。" }),
-          OFFICIAL_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "davs-state-group", "aria-label": labels[group.id], children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h5", { children: labels[group.id] }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(BalancedChips, { count: group.states.length, children: group.states.map((id2) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", "data-preview-state": id2, "aria-pressed": state2 === id2, title: id2, className: `davs-chip${state2 === id2 ? " is-on" : ""}`, onClick: () => choose(id2), children: OFFICIAL_STATES.find((item) => item.id === id2)?.label ?? id2 }, id2)) })
-          ] }, group.id))
-        ] })
-      ] });
-    }
-    function PresetSection() {
-      const preset = useUi("preset");
-      const look2 = useUi("look");
-      const changed = presetChanged();
-      const [expanded, setExpanded] = (0, import_react13.useState)(false);
-      const shapeOpts = Object.entries(SHAPE_OPTIONS);
-      const colorOpts = Object.entries(COLOR_OPTIONS);
-      const exprOpts = Object.entries(EXPRESSION_OPTIONS);
-      const tooFew = preset.length < PRESET_MAX;
-      return (
-        /* 和「动画映射」同一种外壳：圆角边框 + 标题行右侧工具区。
-           v0.3.11 起两块真正长得一样 —— 之前只有动画映射有壳、收起胶囊
-           还沉在标题下面，用户要求「收起挪到和动画映射一样的位置」。 */
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "davs-card", "data-block": "preset", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h4", { className: "davs-title", children: "自动分配顺位" }),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "davs-desc", children: [
-                "加第 N 个格子时，它长什么样 —— 每行一个「形状 + 配色 + 表情」。 第 1 格永远是当前窗口，由右栏的「外观 · 全局」决定，不在这里。 所以 ",
-                PRESET_MAX,
-                " 行正好覆盖第 2~",
-                PRESET_MAX + 1,
-                " 格。 行数少于格子数会「从头重复」。"
-              ] })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-card-tools", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                ConfirmButton,
-                {
-                  className: "davs-btn",
-                  label: "恢复默认",
-                  confirmLabel: "确认恢复顺位？",
-                  title: changed ? "恢复成默认顺位（当前已改）" : "恢复成默认顺位（当前没有改动）",
-                  onConfirm: resetPreset
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                "button",
-                {
-                  className: `davs-chip davs-chip-toggle${expanded ? " is-on" : ""}`,
-                  onClick: () => setExpanded((v) => !v),
-                  title: expanded ? "收起这一块" : "展开这一块",
-                  children: expanded ? "收起" : "展开调整"
-                }
-              )
-            ] })
-          ] }),
-          expanded ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-rows davs-rows-preset", children: [
-              preset.map((slot, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-row-name", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "davs-row-label", children: [
-                  "第 ",
-                  i + 2,
-                  " 格"
-                ] }) }),
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-row-slots", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "davs-preset-thumb", title: "这一格的实际样子", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                    Bot,
-                    {
-                      state: "idle",
-                      look: {
-                        ...look2,
-                        shape: slot.shape,
-                        color: slot.color ?? look2.color,
-                        expression: slot.expression,
-                        size: 24
-                      },
-                      frozenAt: 0.9,
-                      paper: "transparent"
-                    }
-                  ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                    "select",
-                    {
-                      className: "davs-select",
-                      value: slot.shape,
-                      onChange: (e) => setPresetAt(i, { shape: e.target.value }),
-                      title: `第 ${i + 2} 格用哪个形状`,
-                      children: shapeOpts.map(([optId, label]) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: optId, children: label }, optId))
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                    "select",
-                    {
-                      className: "davs-select davs-select-color",
-                      value: slot.color ?? look2.color,
-                      onChange: (e) => setPresetAt(i, { color: e.target.value }),
-                      title: `第 ${i + 2} 格用哪个配色`,
-                      children: colorOpts.map(([optId, label]) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: optId, children: label }, optId))
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                    "select",
-                    {
-                      className: "davs-select",
-                      value: slot.expression,
-                      onChange: (e) => setPresetAt(i, { expression: e.target.value }),
-                      title: `第 ${i + 2} 格用哪个表情`,
-                      children: exprOpts.map(([optId, label]) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("option", { value: optId, children: label }, optId))
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                    "button",
-                    {
-                      className: "davs-btn davs-btn-try",
-                      onClick: () => previewSlotOf({ ...slot, color: slot.color ?? look2.color }),
-                      title: "把这一行的样子放到上面的试片里看",
-                      children: "试播"
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-                    "button",
-                    {
-                      className: "davs-icon",
-                      onClick: () => removePresetAt(i),
-                      disabled: preset.length <= PRESET_MIN,
-                      title: preset.length <= PRESET_MIN ? `至少保留 ${PRESET_MIN} 行` : "去掉这一行",
-                      children: "−"
-                    }
-                  )
-                ] })
-              ] }, i)),
-              preset.length < PRESET_MAX ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "davs-row davs-row-add", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-row-name", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "davs-row-label davs-row-label-dim", children: [
-                  "第 ",
-                  preset.length + 2,
-                  " 格"
-                ] }) }),
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "davs-row-slots", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { className: "davs-icon davs-order-add", onClick: addPresetRow, title: "加一行", children: "＋" }) })
-              ] }) : null
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "davs-fold-note", children: [
-              "当前 ",
-              preset.length,
-              " 行",
-              tooFew ? ` · 少于 ${PRESET_MAX} 行，第 ${preset.length + 2} 格起会从头重复` : " · 覆盖满 9 格"
-            ] })
-          ] }) : (
-            /* 和动画映射一样给一句摘要，避免「一片空白、不知道是收起来了还是坏了」 */
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "davs-fold-note", children: [
-              "已收起 · ",
-              preset.length,
-              " 行（第 2~",
-              preset.length + 1,
-              " 格）",
-              changed ? " · 已改" : ""
-            ] })
           )
         ] })
-      );
+      ] });
     }
-    var PREVIEW_SIZE = 288;
+
+    // plugin/src/client/petStyle.ts
+    var PET_STYLE = `
+    .grok-closet{flex:1;min-width:0;min-height:0;width:100%;height:100%;overflow:auto;padding:16px;box-sizing:border-box;--ink:var(--dsw-alias-label-primary,CanvasText);--bg:var(--dsw-alias-bg-layer-1,Canvas);--paper:var(--bg);--accent:var(--dsw-alias-state-business-primary,#38745e);--mut:var(--dsw-alias-label-secondary,GrayText);--line:var(--dsw-alias-border-l2,#8883);--wash:color-mix(in srgb,var(--ink) 6%,var(--bg));--sub:var(--wash);--soft:color-mix(in srgb,var(--accent) 14%,var(--bg));--faint:var(--soft);color:var(--ink)}
+    @scope (.grok-closet){
+     *{box-sizing:border-box} button{cursor:pointer;background:none;color:inherit;font:inherit;border:0} h3{font-size:15px;margin:0 0 10px}.davs{padding:0;gap:16px}.davs-section{flex-shrink:0}
+     .daily{border:1px solid var(--line);padding:12px;border-radius:15px;margin:12px 0 2px;font-size:12px;max-width:100%}.daytog,.dayline,.daynav{display:flex;gap:6px;align-items:center;justify-content:space-between}.daytog button{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--sub);border-radius:10px;padding:9px 7px;flex:1;white-space:nowrap}.daytog i{background:#988c8060;width:23px;height:14px;border-radius:10px;padding:2px}.daytog i:after{content:'';display:block;width:10px;height:10px;background:white;border-radius:100%}.daytog [aria-pressed=true]{background:var(--soft);color:var(--accent);font-weight:600}.daytog [aria-pressed=true] i{background:#316653}.daytog [aria-pressed=true] i:after{transform:translateX(9px)}.dayline{margin:8px 0}.dayline button,.daynav button{color:var(--accent);font-weight:600}.daynav button:disabled{opacity:.35}.daily small{font-size:11px;display:block}.daytable{border-top:1px solid var(--line);padding:8px 0}.dayrow{display:grid;grid-template-columns:40px 1fr 46px 34px;align-items:center;font-size:12px;border-bottom:1px solid var(--line)}.dayrow time{font-size:11px;font-variant-numeric:tabular-nums}.dayrow em{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}.daynav{margin:6px 0}
+    .heights{margin:11px 0 4px}.segments{display:flex;position:relative;background:var(--sub);border-radius:11px;padding:3px}.segments span{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);background:var(--bg);box-shadow:0 1px 4px #0002;border-radius:9px;transition:transform .25s ease}.segments button{position:relative;flex:1;font-size:13px;padding:5px 0}.segments [aria-pressed=true]{color:var(--accent);font-weight:600}.cycle,.cycle button,.cycle label{display:flex;align-items:center;gap:6px;font-size:12px}.cycle{justify-content:space-between;margin-top:10px}.cycle button{padding:3px}.cycle i{width:28px;padding:2px;background:#8886;border-radius:14px}.cycle i:before{content:'';display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .18s}.cycle [aria-checked=true] i{background:#316653}.cycle [aria-checked=true] i:before{transform:translateX(12px)}.cycle input{width:66px;padding:4px 3px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:7px;font:inherit;color:inherit}
+    .davs{gap:20px;padding:0;color:var(--ink)}.davs-section{padding:18px 0 0;border-top:1px solid var(--line);gap:0}
+    .davs-section:first-child{padding:0;border:0}.davs-title,summary{font-size:14px;letter-spacing:.02em;font-weight:600}
+    .davs-section h5,.davs-state-group h5,.unused-rail .legend{font-size:12px;letter-spacing:.05em;color:var(--mut);font-weight:500;margin:15px 0 7px}
+    .davs-state-group h5{margin:5px 0 3px}.davs-state-browser{gap:10px}.davs-desc,.daily small{margin:0;font-size:11.5px;line-height:1.65;color:var(--mut)}
+    .master,.cycle,.dayline{display:flex;justify-content:space-between;align-items:center}.master{margin-bottom:12px;cursor:pointer}
+    .segments,.unused-rail .segments{display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:11px;background:var(--wash);isolation:isolate}
+    .unused-rail .segments{background:color-mix(in srgb,var(--ink) 7%,var(--sub))}
+    .segments span{background:var(--paper);box-shadow:0 1px 4px #35271415,inset 0 0 0 1px #8881}
+    .unused-rail .segments button,.segments button{background:none;font-size:13px;padding:5px 0;border:none;color:var(--mut);line-height:20px}
+    .unused-rail .segments button[aria-pressed=true],.segments button[aria-pressed=true],.segments button:hover{color:var(--accent);font-weight:600}
+    .heights{margin:7px 0 0}.cycle{margin-top:14px}.cycle button,.cycle label,.daytog button{font-size:12.5px;padding:0;gap:8px}.cycle label{color:var(--mut)}.cycle input{padding:6px 2px 6px 8px;background:var(--wash);color:var(--ink);border-color:transparent;border-radius:8px}
+    .master input,.cycle i,.daytog i,.unused-rail input[type=checkbox]{cursor:pointer;appearance:none;display:inline-block;flex:none;margin:0;width:29px;height:17px;padding:2px;background:#91887a66;border-radius:14px;transition:background .2s;vertical-align:middle}
+    .master input:before,.cycle i:before,.daytog i:after,.unused-rail input[type=checkbox]:before{content:'';display:block;width:13px;height:13px;box-shadow:0 1px 2px #0002;border-radius:100%;background:white;transition:transform .2s}
+    .master input:checked,.cycle [aria-checked=true] i,.daytog [aria-pressed=true] i,.unused-rail input[type=checkbox]:checked{background:#38745e}
+    .master input:checked:before,.cycle [aria-checked=true] i:before,.daytog [aria-pressed=true] i:after,.unused-rail input[type=checkbox]:checked:before{transform:translateX(12px)}
+    .daily{padding:0;border:0;margin:12px 0 0}.daytog{gap:10px}.daytog button,.daytog button[aria-pressed=true]{background:none;color:var(--ink);font-weight:400}.daytog button{justify-content:flex-start}.daytog button:last-child{justify-content:flex-end}
+    .dayline{margin:13px 0 7px;background:var(--wash);padding:6px 9px;border-radius:9px;color:var(--mut)}.dayline button{padding:1px 0}
+    .davs-chip,.unused-rail .chips button{display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:29px;padding:4px 8px;color:var(--ink);background:var(--wash);border:1px solid transparent;border-radius:8px;font-size:12px;font-weight:400;line-height:19px}
+    .unused-rail .chips button{background:var(--bg)}.dav-balanced-row{gap:5px}.dav-balanced-row .davs-chip{padding:4px 1px}
+    .davs-chip:hover,.unused-rail .chips button:hover{background:var(--faint);color:var(--accent)}
+    .davs-chip.is-on,.unused-rail .chips button.active{background:var(--soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);font-weight:600}
+    .color-dot{display:inline-block;height:11px;width:11px;border-radius:100%;box-shadow:inset 0 0 0 1px #0001}
+    .davs-chips:has(.color-dot){display:grid;grid-template-columns:repeat(4,1fr)}
+    .unused-rail label{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:16px 0}.unused-rail label input{order:1}.unused-rail .reset{width:100%;font-size:12px}.rail>.legend:first-child{margin-top:0}.unused-rail .session small{font-size:11px}
+    @media(prefers-reduced-motion:reduce){.master input:before,.cycle i:before,.daytog i:after,.unused-rail input:before{transition:none}}\r
+
+    }
+    .grok-companion .pet-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}.grok-companion .pet-motion{position:absolute;top:0;left:0;width:100%;height:100dvh;transition:translate .32s ease;pointer-events:none}.grok-companion[data-height="1"] .pet-motion{translate:0 -14px;animation:grokBob 3s ease-in-out infinite}.grok-companion[data-height="2"] .pet-motion{translate:0 16px}@keyframes grokBob{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.pet-motion,.segments span,.cycle i:before{animation:none!important;transition:none!important}}\r
+    .grok-companion .grok-invite{border:1px solid var(--dsw-alias-border-l2,#8883);transition:transform 230ms cubic-bezier(.22,1.3,.4,1),opacity 150ms,visibility 0s;visibility:visible;opacity:1;transform:scale(1)}
+    .grok-companion .grok-invite[aria-hidden=true]{visibility:hidden;opacity:0;transform:scale(.55) translateY(8px);transition:transform 175ms cubic-bezier(.6,0,.8,.4),opacity 150ms,visibility 0s 175ms}
+    .grok-closet .cycle{flex-wrap:wrap;gap:6px}
+    .grok-closet .g-interval,.grok-closet .g-step,.grok-closet .g-value{display:flex;align-items:center;justify-content:center;font-size:12px;white-space:nowrap;gap:4px}
+    .grok-closet .g-interval{margin-left:auto;color:var(--mut)}
+    .grok-closet .g-step{background:var(--wash);color:var(--ink);border-radius:9px;gap:0;padding:2px}
+    .grok-closet .g-step button{width:27px;height:28px;justify-content:center;font-size:16px;border-radius:7px;touch-action:none;user-select:none}
+    .grok-closet .g-step button:hover{background:var(--bg)}
+    .grok-closet .g-step button:active{transform:scale(.9)}
+    .grok-closet .g-step button[aria-disabled=true]{opacity:.45}
+    .grok-closet .g-value{position:relative;min-width:42px;font:500 13px/26px system-ui;font-variant-numeric:tabular-nums}
+    .grok-closet .g-reel,.grok-closet .g-reel span{display:block;height:26px;text-align:center}
+    .grok-closet .g-reel{overflow:hidden;width:1ch}
+    .grok-closet .cycle .g-value input{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;font:inherit}
+    .grok-closet .g-value input::selection{background:transparent}
+    .grok-closet .cycle .g-value input[data-editing=true]{color:var(--ink);caret-color:auto;background:var(--bg)}
+    .grok-closet .g-value input[data-editing=true]::selection{background:Highlight;color:HighlightText}
+    .grok-closet .g-step :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    @media(prefers-reduced-motion:reduce){.grok-companion .grok-invite[aria-hidden]{transition:none}.grok-closet .g-step button:active{transform:none}}
+    `;
 
     // plugin/src/client/style.ts
     var STYLE = `
@@ -7670,12 +6679,11 @@ window.__ModuleLoader__.load({
     `;
 
     // plugin/src/client/index.tsx
-    var import_jsx_runtime13 = require("react/jsx-runtime");
+    var import_jsx_runtime12 = require("react/jsx-runtime");
     var TAB_ID = "dsh-agents-bot";
     var TAB_KIND = "agentsBot";
-    var TITLE = "活动 AI";
-    var DESC = "把每个 agent 正在做什么画成会呼吸的形象，并排看。";
-    var SETTINGS_KEYS = ["dsh-agents-bot", "include:dsh-agents-bot"];
+    var TITLE = "我的衣橱";
+    var DESC = "调整对话伴侣的外观、停靠方式与动作。";
     var inject = ["slots"];
     function installStyle() {
       if (typeof document === "undefined") return;
@@ -7683,7 +6691,7 @@ window.__ModuleLoader__.load({
       const tag = document.createElement("style");
       tag.dataset.plugin = "dsh-agents-bot";
       tag.dataset.pluginCss = "dsh-agents-bot";
-      tag.textContent = STYLE;
+      tag.textContent = STYLE + PET_STYLE;
       document.head.appendChild(tag);
     }
     function apply(ctx) {
@@ -7694,12 +6702,18 @@ window.__ModuleLoader__.load({
         "shell.overlay",
         () => ctx.slots.register(
           { name: "shell.overlay", id: "dsh-agents-bot.main-overlay-g0" },
-          MainOverlayG2
+          Companion
         )
       );
       ctx.effect(() => () => {
         if (typeof disposeOverlay === "function") disposeOverlay();
       }, "agent-avatar: G2 explicit main overlay registration");
+      ctx.inject(["layout"], (scope) => {
+        const actions = scope.layout?.panels;
+        if (typeof actions?.setRightbar !== "function") return;
+        bindClosetWidth((px) => actions.setRightbar?.(px));
+        return () => bindClosetWidth();
+      });
       ctx.inject(["sidebarRight"], (scope) => {
         const service = scope.sidebarRight;
         if (!service) return;
@@ -7739,7 +6753,7 @@ window.__ModuleLoader__.load({
               "sidebar.right.pane.tab",
               () => scope.slots.register(
                 { name: "sidebar.right.pane.tab", key: TAB_ID },
-                AvatarPanel
+                Closet
               )
             )
           );
@@ -7749,7 +6763,7 @@ window.__ModuleLoader__.load({
               () => scope.slots.register(
                 { name: "sidebar.right.pane.tab.title", key: TAB_ID },
                 function AvatarTitle() {
-                  return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: TITLE });
+                  return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: TITLE });
                 }
               )
             )
@@ -7762,33 +6776,37 @@ window.__ModuleLoader__.load({
           for (const d of registered) d();
         };
       });
-      const settingsRegistered = [];
-      try {
-        for (const key of SETTINGS_KEYS) {
-          const d = ctx.slots.inject(
-            "plugins.bundle.config",
-            () => ctx.slots.register(
-              { name: "plugins.bundle.config", key },
-              function AgentAvatarSettings({ view }) {
-                if (view === "summary") return null;
-                return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(SettingsPage, {});
-              }
-            )
-          );
-          if (typeof d === "function") settingsRegistered.push(d);
-        }
-      } catch {
-        for (const d of settingsRegistered) d();
-      }
       ctx.effect(() => () => {
         const d1 = disposeRight;
         if (typeof d1?.dispose === "function") d1.dispose();
       }, "agent-avatar: right sidebar registration");
-      ctx.effect(() => () => {
-        for (const d of settingsRegistered) d();
-      }, "agent-avatar: settings page registration");
     }
 
     return module.exports
   }
 })
+
+/*!
+MIT License
+
+Copyright (c) 2026 guanmo-ai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/

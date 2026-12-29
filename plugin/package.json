@@ -1,7 +1,7 @@
 {
   "name": "dsh-agents-bot",
   "version": "0.4.1",
-  "description": "活动 AI 头像：使用 Grok Bot 1.0.1 官方角色引擎与状态调度；在 DSH 右侧栏隔离监视多会话，或切换主窗口双 Bot。",
+  "description": "Grokbot 对话伴侣与衣橱，跟随当前会话，支持每日换装和停靠轮换。",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -27,7 +27,7 @@
   ],
   "scripts": {
     "build": "node ../工程工具/build.mjs",
-    "test": "node --test test/official-engine.test.mjs test/isolation-snapshot.test.mjs test/monitor-queue.test.mjs test/preset-slots.test.mjs test/isolation-child.test.mjs test/signal-bindings.test.mjs test/animation-layer-protocol.test.mjs test/unified-animation-browser.test.mjs test/balanced-chips-browser.test.mjs"
+    "test": "node --test test/official-engine.test.mjs test/isolation-snapshot.test.mjs test/monitor-queue.test.mjs test/preset-slots.test.mjs test/isolation-child.test.mjs test/signal-bindings.test.mjs test/animation-layer-protocol.test.mjs test/unified-animation-browser.test.mjs test/balanced-chips-browser.test.mjs test/companion.test.mjs test/closet.test.mjs"
   },
   "license": "SEE LICENSE IN NOTICE-GrokBot.txt",
   "engines": {

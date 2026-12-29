@@ -30,3 +30,7 @@ export function switchToSidebar(): boolean {
   }
   return true
 }
+export function openWardrobeTab(): boolean {
+  if(!navigate)return false
+  try { navigate('agentsBot'); return true } catch { return false }
+}

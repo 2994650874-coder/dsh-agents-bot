@@ -1,3 +1,5 @@
+import { useDock, setDock, DockControls } from './dockPreferences'
+import { Outfit } from './Settings'
 /**
  * 面板正文：右栏 tab 里的那块内容。
  *
@@ -88,6 +90,14 @@ interface RecoverablePanelProps extends AvatarPanelProps {
 
 /** Remount only the Bot tab content (including DSH hook subscriptions), never the chat window. */
 export function AvatarPanel(props: AvatarPanelProps) {
+  const dock = useDock()
+  if (dock.wardrobe) return <div className="davs" style={{overflow:'auto',padding:12,flex:1,width:'100%',boxSizing:'border-box'}}>
+    <h3>我的衣橱</h3><button className="davs-chip" onClick={()=>setDock({wardrobe:false})}>返回会话监控</button>
+    <DockControls/><Outfit/>
+  </div>
+  return <MonitorPanel {...props}/>
+}
+function MonitorPanel(props: AvatarPanelProps) {
   const tabInfo = props.useTabInfo?.()
   const mode = useMainOverlayMode()
   const [generation, setGeneration] = useState(0)
@@ -575,3 +585,4 @@ function Customizer({
     </div>
   )
 }
+

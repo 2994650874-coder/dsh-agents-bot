@@ -47,7 +47,7 @@ export interface EventSource { getSnapshot(): any; subscribe(fn: () => void): ()
 export interface SessionService { binding(id: string): { eventSource: EventSource } | undefined }
 
 /** One feed subscription per visible session, bounded to nine. Publications contain only enums. */
-export function watchLiveSignals(service: () => SessionService | undefined, ids: readonly string[], publish: (phases: ReadonlyMap<string, LivePhase>) => void, clock = Date.now) {
+export function watchLiveSignals(service: () => SessionService | undefined, ids: readonly string[], publish: (phases: ReadonlyMap<string, LivePhase>) => void, clock = Date.now, onDelta?: (id: string, change: any) => void) {
   const targets = [...new Set(ids)].slice(0, 9)
   const feeds = new Map<string, { source: EventSource; stop: () => void; signal?: LiveSignal }>()
   const errors = new Map<string, number>()
@@ -70,13 +70,14 @@ export function watchLiveSignals(service: () => SessionService | undefined, ids:
       const source = service()?.binding(id)?.eventSource
       const old = feeds.get(id)
       if (old?.source === source) continue
-      if (old) { errors.delete(id); recentSystemErrors.delete(id) }
+      if (old) { onDelta?.(id, {kind: "replace"}); errors.delete(id); recentSystemErrors.delete(id) }
       old?.stop(); feeds.delete(id)
       if (!source || typeof source.subscribe !== 'function' || typeof source.getSnapshot !== 'function') continue
       const feed = { source, stop: () => {}, signal: undefined as LiveSignal | undefined }
       feeds.set(id, feed)
       const read = () => {
         const change = source.getSnapshot().change
+        onDelta?.(id, change)
         const at = errors.get(id)
         if (change?.kind === 'replace') { errors.delete(id); recentSystemErrors.delete(id) }
         if (at !== undefined && (change?.entries ?? []).some(entry => entry.event?.time >= at && ['user/message', 'assistant/attempt', 'turn/end'].includes(entry.event?.type))) { errors.delete(id); recentSystemErrors.delete(id) }

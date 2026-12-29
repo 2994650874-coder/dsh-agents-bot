@@ -53,8 +53,8 @@ export function ShutdownAnchor() {
 
 type Drawing = Point & { look: AvatarLook }
 const rotation = Object.fromEntries(ACTIVITY.map(activity => [activity, [{ state: officialStateForActivity(activity), plays: 1 }]]))
-export function MainAnimationLayer({ primary, secondary, sessionKey, activity, dragging, notifying, fps, reduced }: {
-  primary: Drawing; secondary: Drawing; sessionKey: string; activity: string; dragging: boolean; notifying: boolean; fps: number; reduced: boolean
+export function MainAnimationLayer({ primary, secondary, reaction, sessionKey, activity, dragging, notifying, fps, reduced }: {
+  primary: Drawing; secondary?: Drawing; reaction?: string; sessionKey: string; activity: string; dragging: boolean; notifying: boolean; fps: number; reduced: boolean
 }) {
   const shutdown = useSyncExternalStore(subscribe, () => anchor, () => null)
   const aliases = useRef(createOpaqueIds())
@@ -72,9 +72,9 @@ export function MainAnimationLayer({ primary, secondary, sessionKey, activity, d
   const connected = useCallback(() => { delay.current = 1000; setError(null) }, [])
   const snapshot = useMemo(() => {
     const drawings = [
-      { ...primary, key: sessionKey, activity, state: 'idle', useActivity: true, dragging, follow: !reduced },
-      { ...secondary, key: 'message', activity: 'idle', state: notifying ? 'notifying' : 'idle', useActivity: false, dragging: false, follow: !reduced },
-      ...(shutdown ? [{ ...shutdown, look: { ...primary.look, size: 96 }, key: 'shutdown', activity: 'idle', state: 'powering-down', useActivity: false, dragging: false, follow: false }] : [])
+      { ...primary, key: sessionKey, activity, state: reaction ?? 'idle', useActivity: !reaction, dragging, follow: !reduced },
+      ...(secondary ? [{ ...secondary, key: 'message', activity: 'idle', state: notifying ? 'notifying' : 'idle', useActivity: false, dragging: false, follow: !reduced }] : []),
+      ...(secondary && shutdown ? [{ ...shutdown, look: { ...primary.look, size: 96 }, key: 'shutdown', activity: 'idle', state: 'powering-down', useActivity: false, dragging: false, follow: false }] : [])
     ]
     const rows = displayRows(drawings.map(drawing => ({ id: drawing.key, activity: drawing.activity, changedAt: 0, isChild: false, childCount: 0, pose: false,
       look: { ...drawing.look, size: Math.round(drawing.look.size) } })), aliases.current)
@@ -82,7 +82,7 @@ export function MainAnimationLayer({ primary, secondary, sessionKey, activity, d
     const items = drawings.map((drawing, index) => ({ id: rows[index].id, x: drawing.x, y: drawing.y, state: drawing.state,
       useActivity: drawing.useActivity, dragging: drawing.dragging, follow: drawing.follow, frozen: reduced }))
     return { rows, ui: { fps, dwellMs: 0, rotation, cols: 3, rows: 1, layer: { items } } }
-  }, [primary.x, primary.y, primary.look, secondary.x, secondary.y, secondary.look, sessionKey, activity, dragging, notifying, fps, reduced, shutdown])
+  }, [primary.x, primary.y, primary.look, secondary?.x, secondary?.y, secondary?.look, reaction, sessionKey, activity, dragging, notifying, fps, reduced, shutdown])
   return <>
     {snapshot ? <IsolatedGrid key={generation} snapshot={snapshot} onUnavailable={unavailable} onConnected={connected} /> : null}
     {error ? <span className="davf-g2-error" role="status">动画画面正在重新连接：{error}</span> : null}
