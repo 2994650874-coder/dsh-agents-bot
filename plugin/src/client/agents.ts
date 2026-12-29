@@ -37,7 +37,7 @@ interface ListRow extends SessionRow {
   retainedBy?: { mainView?: number }
 }
 
-interface ListSnapshot {
+export interface ListSnapshot {
   ids: string[]
   byId: Record<string, ListRow>
   phase?: string

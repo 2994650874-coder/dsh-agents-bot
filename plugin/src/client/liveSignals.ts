@@ -1,3 +1,20 @@
+export interface SessionEntry {
+  type?: string
+  event: {
+    type: string
+    time: number
+    data?: {
+      attemptId?: string
+      chunk?: {type: string; blockType: string}
+      reason?: {kind?: string}
+    }
+  }
+}
+export type SessionChange = {
+  kind: string
+  entries?: readonly SessionEntry[]
+  attemptId?: string
+} | undefined
 /** Read only DSH's already-retained SessionBinding feeds. Never open history or retain a session. */
 export type LivePhase = 'thinking' | 'streaming' | 'sending' | 'receiving' | 'system-error'
 const recentSystemErrors = new Map<string, number>()
@@ -14,7 +31,7 @@ export function bindSystemErrorRemote(remote: { $on?: (event: string, listener: 
 export interface LiveSignal { phase: LivePhase; at: number; attempt?: string }
 
 /** SessionEventSource has already checked generation, revision and dense chunk ordering. */
-export function reduceLiveSignal(previous: LiveSignal | undefined, change: any, now: number): LiveSignal | undefined {
+export function reduceLiveSignal(previous: LiveSignal | undefined, change: SessionChange, now: number): LiveSignal | undefined {
   if (!change || change.kind === 'prepend') return previous
   if (change.kind === 'settle-assistant') return !previous?.attempt || previous.attempt === change.attemptId ? undefined : previous
   let next = change.kind === 'replace' ? undefined : previous
@@ -43,11 +60,11 @@ export function effectiveLivePhase(signal: LiveSignal | undefined, now: number):
   return signal.phase
 }
 
-export interface EventSource { getSnapshot(): any; subscribe(fn: () => void): () => void }
+export interface EventSource { getSnapshot(): {entries?: readonly SessionEntry[]; change?: SessionChange}; subscribe(fn: () => void): () => void }
 export interface SessionService { binding(id: string): { eventSource: EventSource } | undefined }
 
 /** One feed subscription per visible session, bounded to nine. Publications contain only enums. */
-export function watchLiveSignals(service: () => SessionService | undefined, ids: readonly string[], publish: (phases: ReadonlyMap<string, LivePhase>) => void, clock = Date.now, onDelta?: (id: string, change: any) => void) {
+export function watchLiveSignals(service: () => SessionService | undefined, ids: readonly string[], publish: (phases: ReadonlyMap<string, LivePhase>) => void, clock = Date.now, onDelta?: (id: string, change: SessionChange) => void) {
   const targets = [...new Set(ids)].slice(0, 9)
   const feeds = new Map<string, { source: EventSource; stop: () => void; signal?: LiveSignal }>()
   const errors = new Map<string, number>()

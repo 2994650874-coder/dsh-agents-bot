@@ -77,6 +77,7 @@ const PLATFORM = [
 /* ── 浏览器半侧 ─────────────────────────────────────────────────────── */
 
 const clientResult = await build({
+  metafile: true,
   entryPoints: [resolve(PLUGIN, 'src/client/index.tsx')],
   bundle: true,
   write: false,
@@ -86,7 +87,7 @@ const clientResult = await build({
   jsx: 'automatic',
   external: PLATFORM,
   logLevel: 'warning',
-  legalComments: 'none',
+  legalComments: 'eof',
   charset: 'utf8',
   define: {
     __BOT_ISOLATION_CAPABILITY__: JSON.stringify(capability),
@@ -154,6 +155,16 @@ if (staging) for (const name of ['offscreen', 'client.js', 'index.js', 'offscree
   try { if (lstatSync(resolve(OUT, name)).isSymbolicLink()) throw Error('staged artifact cannot be a symbolic link: ' + name) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
 }
+// Guard the actual client dependency graph, not filenames present in the source tree.
+const modules = new Set(Object.keys(clientResult.metafile.inputs).map(path => path.split('/').pop()))
+for (const file of ['Companion.tsx', 'Closet.tsx', 'companionActivity.ts', 'MainAnimationLayer.tsx']) {
+  if (!modules.has(file)) throw Error('Missing client module: ' + file)
+}
+for (const file of ['AvatarPanel.tsx', 'Settings.tsx', 'MainOverlayG2.tsx']) {
+  if (modules.has(file)) throw Error('Legacy UI imported by current client: ' + file)
+}
+if (!bundle.includes('Copyright (c) 2026 guanmo-ai')) throw Error('Missing UI license')
+if (!bundle.includes(capability) || !owner.includes(capability)) throw Error('Unpaired animation build')
 mkdirSync(resolve(OUT, 'offscreen'), {recursive:true})
 writeFileSync(resolve(OUT, 'client.js'), bundle, 'utf8')
 writeFileSync(resolve(OUT, 'index.js'), hostBody, 'utf8')

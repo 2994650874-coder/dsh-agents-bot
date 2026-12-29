@@ -4660,7 +4660,9 @@ window.__ModuleLoader__.load({
 
     // plugin/src/client/Daily.tsx
     var import_jsx_runtime2 = require("react/jsx-runtime");
-    var bodies = "blob leaf gem capsule heart cylinder cloud egg sparkle arch bean clover hex teardrop tablet star pebble shield flower square dome crystal squircle house wedge".split(" ");
+    var bodies = "blob leaf gem capsule heart cylinder cloud egg sparkle arch bean clover hex teardrop tablet star pebble shield flower square dome crystal squircle house wedge".split(
+      " "
+    );
     var colors = "blue brown magenta cyan orange violet gray green red black yellow".split(" ");
     var key = "dsh-agents-bot:daily-v1";
     var dayMs = 864e5;
@@ -4671,7 +4673,10 @@ window.__ModuleLoader__.load({
     var start = Date.UTC(2026, 0, 1) / dayMs;
     var mod = (n, d) => (n % d + d) % d;
     function pair(day) {
-      return { shape: bodies[mod(day - start, bodies.length)], color: colors[mod(day - start, colors.length)] };
+      return {
+        shape: bodies[mod(day - start, bodies.length)],
+        color: colors[mod(day - start, colors.length)]
+      };
     }
     var flags = { shape: false, color: false };
     try {
@@ -4721,12 +4726,20 @@ window.__ModuleLoader__.load({
       }
       update();
     }
-    var useDaily = () => (0, import_react3.useSyncExternalStore)(subscribe2, () => snapshot, () => snapshot);
+    var useDaily = () => (0, import_react3.useSyncExternalStore)(
+      subscribe2,
+      () => snapshot,
+      () => snapshot
+    );
     function useDailyLook() {
       const base = useUi("look"), s = useDaily();
       return (0, import_react3.useMemo)(() => {
         const today = pair(s.day);
-        return { ...base, shape: s.shape ? today.shape : base.shape, color: s.color ? today.color : base.color };
+        return {
+          ...base,
+          shape: s.shape ? today.shape : base.shape,
+          color: s.color ? today.color : base.color
+        };
       }, [base, s]);
     }
     var fmt = (day) => new Date(day * dayMs).toISOString().slice(0, 10).replaceAll("-", ".");
@@ -4738,17 +4751,30 @@ window.__ModuleLoader__.load({
       const index = Math.min(last, page);
       function at(d) {
         const p = pair(s.day + d);
-        return { ...base, shape: s.shape || !active ? p.shape : resolveOfficialShape(base.shape), color: s.color || !active ? p.color : base.color };
+        return {
+          ...base,
+          shape: s.shape || !active ? p.shape : resolveOfficialShape(base.shape),
+          color: s.color || !active ? p.color : base.color
+        };
       }
       const today = at(0);
       return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "daily", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "daytog", children: ["shape", "color"].map((k) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", "aria-pressed": s[k], onClick: () => {
-          go2(0);
-          setDaily(k, !s[k]);
-        }, children: [
-          k === "shape" ? "每天换身材" : "每天换颜色",
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {})
-        ] }, k)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "daytog", children: ["shape", "color"].map((k) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": s[k],
+            onClick: () => {
+              go2(0);
+              setDaily(k, !s[k]);
+            },
+            children: [
+              k === "shape" ? "每天换身材" : "每天换颜色",
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {})
+            ]
+          },
+          k
+        )) }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dayline", children: [
           active ? "今天 · " + SHAPE_OPTIONS[today.shape] + " / " + COLOR_OPTIONS[today.color] + "色" : "当前使用手动搭配",
           /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", "aria-expanded": expanded, onClick: () => expand(!expanded), children: [
@@ -4802,7 +4828,8 @@ window.__ModuleLoader__.load({
     var prefs = { mode: 0, auto: false, hours: 1, start: Date.now() };
     try {
       const p = JSON.parse(localStorage.getItem(key2) || "{}");
-      if ([0, 1, 2].includes(p.mode) && Number.isFinite(p.hours) && p.hours >= 0.01 && p.hours <= 8760 && Number.isFinite(p.start)) prefs = { ...p, hours: Math.max(0.1, Math.round(p.hours * 10) / 10), auto: p.auto === true };
+      if ([0, 1, 2].includes(p.mode) && Number.isFinite(p.hours) && p.hours >= 0.01 && p.hours <= 8760 && Number.isFinite(p.start))
+        prefs = { ...p, hours: Math.max(0.1, Math.round(p.hours * 10) / 10), auto: p.auto === true };
     } catch {
     }
     var listeners2 = /* @__PURE__ */ new Set();
@@ -4816,7 +4843,8 @@ window.__ModuleLoader__.load({
         view = { ...prefs, mode };
         listeners2.forEach((f) => f());
       }
-      if (prefs.auto && listeners2.size) timer2 = window.setTimeout(refresh, Math.min(6e4, ms2 - elapsed % ms2 + 5));
+      if (prefs.auto && listeners2.size)
+        timer2 = window.setTimeout(refresh, Math.min(6e4, ms2 - elapsed % ms2 + 5));
     }
     function change(patch) {
       prefs = { ...view, ...patch, start: Date.now() };
@@ -4845,8 +4873,17 @@ window.__ModuleLoader__.load({
       };
     }
     refresh();
-    var useHeight = () => (0, import_react4.useSyncExternalStore)(subscribe3, () => view, () => view);
-    function Segments({ name, items, index, select }) {
+    var useHeight = () => (0, import_react4.useSyncExternalStore)(
+      subscribe3,
+      () => view,
+      () => view
+    );
+    function Segments({
+      name,
+      items,
+      index,
+      select
+    }) {
       return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { role: "group", "aria-label": name, className: "segments", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", style: { transform: "translateX(" + index * 100 + "%)" } }),
         items.map((label, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", "aria-pressed": index === i, onClick: () => select(i), children: label }, label))
@@ -4875,7 +4912,10 @@ window.__ModuleLoader__.load({
         const rising = value2 > old.value;
         const from = old.digit + 10 + (rising && old.digit > digit ? -10 : !rising && old.digit < digit ? 10 : 0);
         const offset = (n) => ({ transform: "translateY(" + -100 * n + "%)" });
-        const motion = el2.animate([offset(from), offset(10 + digit)], { duration: 420, easing: "cubic-bezier(.25,1.35,.45,1)" });
+        const motion = el2.animate([offset(from), offset(10 + digit)], {
+          duration: 420,
+          easing: "cubic-bezier(.25,1.35,.45,1)"
+        });
         return () => motion.cancel();
       }, [digit, value2]);
       return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "g-reel", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { ref: strip, style: { transform: "translateY(" + -100 * (10 + digit) + "%)" }, children: Array.from({ length: 30 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: i % 10 }, i)) }) });
@@ -4901,7 +4941,16 @@ window.__ModuleLoader__.load({
         if (next === current) {
           stop();
           const x = delta > 0 ? 4 : -4;
-          if (!reduced()) box.current?.animate([{ translate: "0" }, { translate: x + "px" }, { translate: -x / 2 + "px" }, { translate: "0" }], { duration: 300, easing: "ease-out" });
+          if (!reduced())
+            box.current?.animate(
+              [
+                { translate: "0" },
+                { translate: x + "px" },
+                { translate: -x / 2 + "px" },
+                { translate: "0" }
+              ],
+              { duration: 300, easing: "ease-out" }
+            );
           return false;
         }
         change({ hours: next / 10 });
@@ -4944,7 +4993,16 @@ window.__ModuleLoader__.load({
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "g-step", children: [
           button(-1),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ref: box, className: "g-value", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { "aria-hidden": "true", style: { visibility: draft === null ? "visible" : "hidden", display: "flex" }, children: [...text].map((c, i) => c === "." ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "." }, "dot") : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Digit, { digit: +c, value: value2 }, text.length - i)) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "div",
+              {
+                "aria-hidden": "true",
+                style: { visibility: draft === null ? "visible" : "hidden", display: "flex" },
+                children: [...text].map(
+                  (c, i) => c === "." ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "." }, "dot") : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Digit, { digit: +c, value: value2 }, text.length - i)
+                )
+              }
+            ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "input",
               {
@@ -4967,7 +5025,8 @@ window.__ModuleLoader__.load({
                 onChange: (e) => set(e.target.value.replace(/[,，。]/g, ".")),
                 onBlur: () => {
                   const n = Number(draft);
-                  if (!skip.current && valid(n) && Math.round(n * 10) !== value2) change({ hours: Math.round(n * 10) / 10 });
+                  if (!skip.current && valid(n) && Math.round(n * 10) !== value2)
+                    change({ hours: Math.round(n * 10) / 10 });
                   skip.current = false;
                   set(null);
                 },
@@ -4979,7 +5038,16 @@ window.__ModuleLoader__.load({
                     e.currentTarget.blur();
                     return;
                   }
-                  const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10, Home: -87600, End: 87600 };
+                  const d = {
+                    ArrowUp: 1,
+                    ArrowRight: 1,
+                    ArrowDown: -1,
+                    ArrowLeft: -1,
+                    PageUp: 10,
+                    PageDown: -10,
+                    Home: -87600,
+                    End: 87600
+                  };
                   if (Object.hasOwn(d, e.key)) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -5032,14 +5100,29 @@ window.__ModuleLoader__.load({
     function Position() {
       const dock = useDock();
       const sides = Object.keys(positions);
-      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Segments, { name: "水平位置", items: Object.values(positions), index: sides.indexOf(dock.side), select: (i) => setDock({ side: sides[i], enabled: true }) });
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Segments,
+        {
+          name: "水平位置",
+          items: Object.values(positions),
+          index: sides.indexOf(dock.side),
+          select: (i) => setDock({ side: sides[i], enabled: true })
+        }
+      );
     }
     function DockControls() {
       const dock = useDock();
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "davs-section", children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "davs-title", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "master", children: [
           "对话伴侣",
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { type: "checkbox", checked: dock.enabled, onChange: (e) => setDock({ enabled: e.target.checked }) })
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "input",
+            {
+              type: "checkbox",
+              checked: dock.enabled,
+              onChange: (e) => setDock({ enabled: e.target.checked })
+            }
+          )
         ] }) }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Position, {}),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Heights, {})
@@ -5083,7 +5166,13 @@ window.__ModuleLoader__.load({
     function Wardrobe() {
       const { preview, enabled } = useDock();
       const fps = useUi("fps"), sleepMinutes = useUi("sleepMinutes");
-      const labels2 = { Lifecycle: "活动状态", Reactions: "情绪反应", Morphs: "变形特效", Product: "产品动作", Brand: "品牌展示" };
+      const labels2 = {
+        Lifecycle: "活动状态",
+        Reactions: "情绪反应",
+        Morphs: "变形特效",
+        Product: "产品动作",
+        Brand: "品牌展示"
+      };
       return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs", children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DockControls, {}),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Outfit, {}),
@@ -5095,19 +5184,48 @@ window.__ModuleLoader__.load({
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "davs-desc", children: enabled ? "点击预览，再点一次或关闭衣橱即可恢复。" : "开启对话伴侣后可预览动作。" }),
           OFFICIAL_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "davs-state-group", children: [
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: labels2[group.id] }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: group.states.length, children: group.states.map((id2) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { disabled: !enabled, type: "button", "data-preview-state": id2, "aria-pressed": preview === id2, title: id2, className: "davs-chip" + (preview === id2 ? " is-on" : ""), onClick: () => setDock({ preview: preview === id2 ? void 0 : id2 }), children: OFFICIAL_STATES.find((item) => item.id === id2)?.label ?? id2 }, id2)) })
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: group.states.length, children: group.states.map((id2) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+              "button",
+              {
+                disabled: !enabled,
+                type: "button",
+                "data-preview-state": id2,
+                "aria-pressed": preview === id2,
+                title: id2,
+                className: "davs-chip" + (preview === id2 ? " is-on" : ""),
+                onClick: () => setDock({ preview: preview === id2 ? void 0 : id2 }),
+                children: OFFICIAL_STATES.find((item) => item.id === id2)?.label ?? id2
+              },
+              id2
+            )) })
           ] }, group.id))
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("details", { className: "davs-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("summary", { children: "休眠与帧率" }),
-          "    ",
+          " ",
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs-section", children: [
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "休眠" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: SLEEP_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${sleepMinutes === o.id ? " is-on" : ""}`, onClick: () => setSleepMinutes(o.id), children: o.label }, o.id)) })
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: SLEEP_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+              "button",
+              {
+                className: `davs-chip${sleepMinutes === o.id ? " is-on" : ""}`,
+                onClick: () => setSleepMinutes(o.id),
+                children: o.label
+              },
+              o.id
+            )) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "davs-section", children: [
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "帧率" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: FPS_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${fps === o.id ? " is-on" : ""}`, onClick: () => setFps(o.id), children: o.label }, o.id)) })
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: FPS_OPTIONS.map((o) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+              "button",
+              {
+                className: `davs-chip${fps === o.id ? " is-on" : ""}`,
+                onClick: () => setFps(o.id),
+                children: o.label
+              },
+              o.id
+            )) })
           ] })
         ] })
       ] });
@@ -5118,25 +5236,49 @@ window.__ModuleLoader__.load({
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h4", { className: "davs-title", children: "外观" }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Daily, {}),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: "身形" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: Object.keys(SHAPE_OPTIONS).length, children: Object.entries(SHAPE_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${resolveOfficialShape(look2.shape) === id2 ? " is-on" : ""}`, onClick: () => {
-          setDaily("shape", false);
-          setLook(void 0, { ...base, shape: id2 });
-          setPreviewShape(null);
-        }, children: label }, id2)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: Object.keys(SHAPE_OPTIONS).length, children: Object.entries(SHAPE_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          "button",
+          {
+            className: `davs-chip${resolveOfficialShape(look2.shape) === id2 ? " is-on" : ""}`,
+            onClick: () => {
+              setDaily("shape", false);
+              setLook(void 0, { ...base, shape: id2 });
+              setPreviewShape(null);
+            },
+            children: label
+          },
+          id2
+        )) }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: "颜色" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: Object.entries(COLOR_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { className: `davs-chip${look2.color === id2 ? " is-on" : ""}`, onClick: () => {
-          setDaily("color", false);
-          setLook(void 0, { ...base, color: id2 });
-          setPreviewColor(null);
-        }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("i", { className: "color-dot", style: { background: inkOf(id2) } }),
-          label
-        ] }, id2)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "davs-chips", children: Object.entries(COLOR_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+          "button",
+          {
+            className: `davs-chip${look2.color === id2 ? " is-on" : ""}`,
+            onClick: () => {
+              setDaily("color", false);
+              setLook(void 0, { ...base, color: id2 });
+              setPreviewColor(null);
+            },
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("i", { className: "color-dot", style: { background: inkOf(id2) } }),
+              label
+            ]
+          },
+          id2
+        )) }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h5", { children: "默认表情" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: Object.keys(EXPRESSION_OPTIONS).length, children: Object.entries(EXPRESSION_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: `davs-chip${resolveOfficialExpression(look2.expression) === id2 ? " is-on" : ""}`, onClick: () => {
-          setLook(void 0, { ...base, expression: id2 });
-          setPreviewExpression(null);
-        }, children: label }, id2)) })
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(BalancedChips, { count: Object.keys(EXPRESSION_OPTIONS).length, children: Object.entries(EXPRESSION_OPTIONS).map(([id2, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          "button",
+          {
+            className: `davs-chip${resolveOfficialExpression(look2.expression) === id2 ? " is-on" : ""}`,
+            onClick: () => {
+              setLook(void 0, { ...base, expression: id2 });
+              setPreviewExpression(null);
+            },
+            children: label
+          },
+          id2
+        )) })
       ] });
     }
 
@@ -5153,7 +5295,8 @@ window.__ModuleLoader__.load({
         const panel = node.closest("[data-sidebar-right-panel]");
         let previous = 0;
         function restore() {
-          if (previous > 300 && panel && Math.abs(panel.getBoundingClientRect().width - 300) < 2) resize?.(previous);
+          if (previous > 300 && panel && Math.abs(panel.getBoundingClientRect().width - 300) < 2)
+            resize?.(previous);
           previous = 0;
         }
         const observer = new IntersectionObserver(([entry]) => {
@@ -5162,7 +5305,8 @@ window.__ModuleLoader__.load({
             setDock({ preview: void 0 });
             return;
           }
-          if (!panel || panel.closest("[data-rightbar-fullscreen=true]") || node.closest("[data-dockkit-float]") || panel.querySelectorAll("[data-dockkit-pane]").length > 1) return;
+          if (!panel || panel.closest("[data-rightbar-fullscreen=true]") || node.closest("[data-dockkit-float]") || panel.querySelectorAll("[data-dockkit-pane]").length > 1)
+            return;
           previous = parseFloat(panel.style.getPropertyValue("--dsh-sidebar-right-panel-width")) || panel.getBoundingClientRect().width;
           if (previous > 300) resize?.(300);
         });
@@ -5647,7 +5791,7 @@ window.__ModuleLoader__.load({
       }, [snapshot3, onUnavailable]);
       (0, import_react10.useEffect)(() => {
         const target = frame.current;
-        const capability = true ? "77e3b1946a495451778f27002a37c69b71301539b8ebf1797b38cbdc269d73a3" : "";
+        const capability = true ? "7cac850a3716a7dc37400f82ec34a108401f26d18107c28c4212f23f36eae4ab" : "";
         if (!target || window.location.origin !== PARENT_ORIGIN || !/^[a-f0-9]{64}$/.test(capability)) {
           onUnavailable("独立画面入口未通过验证");
           return;
@@ -5875,7 +6019,9 @@ window.__ModuleLoader__.load({
     var import_react12 = require("react");
     var selector = '[data-conversation-content][data-conversation-variant="main"][data-conversation-session]';
     function measure(id2, side) {
-      const roots = Array.from(document.querySelectorAll(selector)).filter((el2) => el2.dataset.conversationSession === id2 && el2.getClientRects().length);
+      const roots = Array.from(document.querySelectorAll(selector)).filter(
+        (el2) => el2.dataset.conversationSession === id2 && el2.getClientRects().length
+      );
       if (roots.length !== 1) return null;
       const root = roots[0];
       if (root.querySelector("[data-conversation-composer-overlay]")) return null;
@@ -5887,8 +6033,11 @@ window.__ModuleLoader__.load({
       const button = side === "left" ? plus : card.querySelector("button[aria-busy]");
       const b = button?.getBoundingClientRect();
       let center = side === "center" ? box.left + box.width / 2 : b?.width ? b.left + b.width / 2 : side === "left" ? box.left + 24 : box.right - 24;
-      const end = root.querySelector('[data-conversation-overscroll="none"]:not([data-chat-following-tail]) + div > button[type="button"][aria-label],button[aria-label="回到底部"],button[aria-label="Back to bottom"]')?.getBoundingClientRect();
-      if (end?.width && end.bottom > box.top - 68 && end.top < box.top && center + 32 > end.left && center - 32 < end.right) center = end.left - 38;
+      const end = root.querySelector(
+        '[data-conversation-overscroll="none"]:not([data-chat-following-tail]) + div > button[type="button"][aria-label],button[aria-label="回到底部"],button[aria-label="Back to bottom"]'
+      )?.getBoundingClientRect();
+      if (end?.width && end.bottom > box.top - 68 && end.top < box.top && center + 32 > end.left && center - 32 < end.right)
+        center = end.left - 38;
       if (center < 24 || center > innerWidth - 24) return null;
       const l = box.left, r = box.right, y = box.top, w = innerWidth, h = innerHeight;
       const css = getComputedStyle(card);
@@ -5924,8 +6073,7 @@ window.__ModuleLoader__.load({
       return point;
     }
 
-    // plugin/src/client/Companion.tsx
-    var import_jsx_runtime11 = require("react/jsx-runtime");
+    // plugin/src/client/companionActivity.ts
     function settlement(previous, delta, now) {
       if (delta?.kind === "replace") return void 0;
       if (delta?.kind !== "append") return previous;
@@ -5940,22 +6088,36 @@ window.__ModuleLoader__.load({
     function chooseActivity(status, proj, live, end, now, sleep) {
       if (status?.pendingInteraction) return "waiting";
       if (live === "system-error") return "system_error";
-      if (proj?.errorAt > 0 && now - proj.errorAt < 8e3) return proj.errorKind === "http" ? "warning" : "error";
+      if (proj && proj.errorAt > 0 && now - proj.errorAt < 8e3)
+        return proj.errorKind === "http" ? "warning" : "error";
       if (live === "streaming" && status.running) return live;
-      if (proj?.compacting) return "compacting";
-      if (proj?.tools > 0 && proj.tool) return proj.tool === "web_fetch" ? "reading" : activityOfTool(proj.tool);
+      if (proj && proj.compacting) return "compacting";
+      if (proj && proj.tools > 0 && proj.tool)
+        return proj.tool === "web_fetch" ? "reading" : activityOfTool(proj.tool);
       if (status.running) return live ?? "working";
-      if (proj?.bg > 0) return "background";
+      if (proj && proj.bg > 0) return "background";
       if (end && now - end.at < 8e3) return end.result;
       return sleep ? "sleep" : "idle";
     }
+
+    // plugin/src/client/Companion.tsx
+    var import_jsx_runtime11 = require("react/jsx-runtime");
     function Companion({ useSessions, useSessionStatus }) {
       const enabled = useDock().enabled;
       const list = useSessions((s) => s);
       const statuses = useSessionStatus((s) => s);
       const id2 = enabled && list?.phase === "ready" ? activeSessionOf(list) : void 0;
-      if (!id2 || !list.byId[id2] || !statuses?.get) return null;
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Current, { id: id2, row: list.byId[id2], status: statuses.get(id2), proj: avatarProjectionOf(list, id2) }, id2);
+      if (!id2 || !list?.byId[id2] || !statuses?.get) return null;
+      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        Current,
+        {
+          id: id2,
+          row: list.byId[id2],
+          status: statuses.get(id2),
+          proj: avatarProjectionOf(list, id2)
+        },
+        id2
+      );
     }
     function Current({ id: id2, row: row2, status, proj }) {
       const { side } = useDock();
@@ -5971,17 +6133,36 @@ window.__ModuleLoader__.load({
       const minutes = useUi("sleepMinutes");
       const [, tick] = (0, import_react13.useState)(0);
       const now = Date.now();
-      const sleepAt = minutes > 0 && row2.updatedAt > 0 ? row2.updatedAt + minutes * 6e4 : Infinity;
-      const deadline = Math.min(...[sleepAt, (end?.at ?? 0) + 8e3, (proj?.errorAt ?? 0) + 8e3, Infinity].filter((t) => t > now));
+      const sleepAt = minutes > 0 && row2.updatedAt !== void 0 && row2.updatedAt > 0 ? row2.updatedAt + minutes * 6e4 : Infinity;
+      const deadline = Math.min(
+        ...[sleepAt, (end?.at ?? 0) + 8e3, (proj?.errorAt ?? 0) + 8e3, Infinity].filter((t) => t > now)
+      );
       (0, import_react13.useEffect)(() => {
         if (!Number.isFinite(deadline)) return;
         const timeout = setTimeout(() => tick((t) => t + 1), Math.max(1, deadline - Date.now() + 1));
         return () => clearTimeout(timeout);
       }, [deadline]);
-      const activity = chooseActivity({ ...status, running: status?.running ?? row2.running }, proj, phase, end, now, now >= sleepAt);
+      const activity = chooseActivity(
+        { ...status, running: status?.running ?? row2.running },
+        proj,
+        phase,
+        end,
+        now,
+        now >= sleepAt
+      );
       return point ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Pet, { point, activity }) : null;
     }
-    var pool = ["excited", "laughing", "proud", "playful", "shy", "surprised", "approving", "humming", "celebrate"];
+    var pool = [
+      "excited",
+      "laughing",
+      "proud",
+      "playful",
+      "shy",
+      "surprised",
+      "approving",
+      "humming",
+      "celebrate"
+    ];
     function Pet({ point, activity }) {
       const { preview } = useDock();
       const look2 = useDailyLook(), fps = useUi("fps");
@@ -6046,7 +6227,19 @@ window.__ModuleLoader__.load({
       const { mode } = useHeight();
       const left = point.x + 40 < innerWidth / 2 ? point.x + 77 : point.x - 173;
       return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "davf-g1-shell grok-companion", "data-testid": "companion", "data-height": mode, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-clip", style: { clipPath: point.mask }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-motion", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MainAnimationLayer, { primary, sessionKey: "companion", activity, reaction: urgent ? void 0 : preview ?? reaction, dragging: false, notifying: false, fps, reduced: reduced2 }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-clip", style: { clipPath: point.mask }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-motion", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          MainAnimationLayer,
+          {
+            primary,
+            sessionKey: "companion",
+            activity,
+            reaction: urgent ? void 0 : preview ?? reaction,
+            dragging: false,
+            notifying: false,
+            fps,
+            reduced: reduced2
+          }
+        ) }) }),
         /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { ref: root, children: [
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-clip", style: { clipPath: point.mask }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-motion", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
             "button",
@@ -6055,7 +6248,17 @@ window.__ModuleLoader__.load({
               "aria-label": "对话伴侣，单击摸头，双击换装",
               "aria-expanded": ask,
               className: "davf-g1-hit",
-              style: { inset: "auto", left: point.x, top: point.y, width: 80, height: 80, cursor: "pointer", WebkitTapHighlightColor: "transparent", userSelect: "none", touchAction: "manipulation" },
+              style: {
+                inset: "auto",
+                left: point.x,
+                top: point.y,
+                width: 80,
+                height: 80,
+                cursor: "pointer",
+                WebkitTapHighlightColor: "transparent",
+                userSelect: "none",
+                touchAction: "manipulation"
+              },
               onDoubleClick: invite,
               onClick: (e) => {
                 if (ask || urgent) return;
@@ -6077,7 +6280,21 @@ window.__ModuleLoader__.load({
               "aria-hidden": !ask,
               role: "dialog",
               "aria-label": "换装邀请",
-              style: { position: "absolute", left: Math.max(4, Math.min(left, innerWidth - 180)), top: Math.max(4, point.y - (mode === 1 ? 36 : 20)), width: 168, padding: 12, boxSizing: "border-box", borderRadius: 16, transformOrigin: point.x + 40 < innerWidth / 2 ? "0% 80%" : "100% 80%", background: "var(--dsw-alias-bg-layer-1,Canvas)", color: "var(--dsw-alias-label-primary,CanvasText)", boxShadow: "0 3px 18px #0002", pointerEvents: ask ? "auto" : "none", fontSize: 14 },
+              style: {
+                position: "absolute",
+                left: Math.max(4, Math.min(left, innerWidth - 180)),
+                top: Math.max(4, point.y - (mode === 1 ? 36 : 20)),
+                width: 168,
+                padding: 12,
+                boxSizing: "border-box",
+                borderRadius: 16,
+                transformOrigin: point.x + 40 < innerWidth / 2 ? "0% 80%" : "100% 80%",
+                background: "var(--dsw-alias-bg-layer-1,Canvas)",
+                color: "var(--dsw-alias-label-primary,CanvasText)",
+                boxShadow: "0 3px 18px #0002",
+                pointerEvents: ask ? "auto" : "none",
+                fontSize: 14
+              },
               onMouseEnter: () => pause(true),
               onMouseLeave: (e) => pause(e.currentTarget.contains(document.activeElement)),
               onFocus: () => pause(true),
@@ -6085,20 +6302,38 @@ window.__ModuleLoader__.load({
               children: [
                 error ? "暂时无法打开侧栏" : "是要给我穿衣服吗？",
                 /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 8 }, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "davs-chip", style: { flex: 1 }, onClick: () => {
-                    setDock({ wardrobe: true });
-                    if (openWardrobeTab()) show(false);
-                    else {
-                      setDock({ wardrobe: false });
-                      fail(true);
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      className: "davs-chip",
+                      style: { flex: 1 },
+                      onClick: () => {
+                        setDock({ wardrobe: true });
+                        if (openWardrobeTab()) show(false);
+                        else {
+                          setDock({ wardrobe: false });
+                          fail(true);
+                        }
+                      },
+                      children: error ? "重试" : "是"
                     }
-                  }, children: error ? "重试" : "是" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "davs-chip", style: { flex: 1 }, onClick: () => {
-                    show(false);
-                    const choices = pool.filter((x) => x !== last.current);
-                    last.current = choices[Math.floor(Math.random() * choices.length)];
-                    react(last.current);
-                  }, children: "不是" })
+                  ),
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      className: "davs-chip",
+                      style: { flex: 1 },
+                      onClick: () => {
+                        show(false);
+                        const choices = pool.filter((x) => x !== last.current);
+                        last.current = choices[Math.floor(Math.random() * choices.length)];
+                        react(last.current);
+                      },
+                      children: "不是"
+                    }
+                  )
                 ] })
               ]
             }
@@ -6777,36 +7012,35 @@ window.__ModuleLoader__.load({
         };
       });
       ctx.effect(() => () => {
-        const d1 = disposeRight;
-        if (typeof d1?.dispose === "function") d1.dispose();
+        disposeRight?.dispose?.();
       }, "agent-avatar: right sidebar registration");
     }
+    /*!
+    Adapted from UI Moments odometer-stepper, a82d4693aa965034e676f0abf3bd4fcbdac8243c
+    MIT License
+
+    Copyright (c) 2026 guanmo-ai
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+    */
 
     return module.exports
   }
 })
-
-/*!
-MIT License
-
-Copyright (c) 2026 guanmo-ai
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-*/

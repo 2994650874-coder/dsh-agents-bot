@@ -1,6 +1,6 @@
 {
   "name": "dsh-agents-bot",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Grokbot 对话伴侣与衣橱，跟随当前会话，支持每日换装和停靠轮换。",
   "keywords": [
     "dsh",
@@ -26,8 +26,8 @@
     "NOTICE-GrokBot.txt"
   ],
   "scripts": {
-    "build": "node ../工程工具/build.mjs",
-    "test": "node --test test/official-engine.test.mjs test/isolation-snapshot.test.mjs test/monitor-queue.test.mjs test/preset-slots.test.mjs test/isolation-child.test.mjs test/signal-bindings.test.mjs test/animation-layer-protocol.test.mjs test/unified-animation-browser.test.mjs test/balanced-chips-browser.test.mjs test/companion.test.mjs test/closet.test.mjs"
+    "build": "npm --prefix .. run build",
+    "test": "node --test test/official-engine.test.mjs test/isolation-snapshot.test.mjs test/monitor-queue.test.mjs test/preset-slots.test.mjs test/isolation-child.test.mjs test/signal-bindings.test.mjs test/animation-layer-protocol.test.mjs test/unified-animation-browser.test.mjs test/balanced-chips-browser.test.mjs test/companion.test.mjs test/closet.test.mjs test/companion-activity.test.mjs"
   },
   "license": "SEE LICENSE IN NOTICE-GrokBot.txt",
   "engines": {

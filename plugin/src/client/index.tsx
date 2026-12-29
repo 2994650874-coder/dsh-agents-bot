@@ -1,47 +1,5 @@
-import {bindClosetWidth} from './Closet'
-/**
- * dsh-agents-bot —— 浏览器半侧入口
- *
- * 四处注册：
- *   1. `ctx.sidebarRightTabs`          —— 声明一个右栏页类型（kind `agentsBot`）
- *   2. `sidebar.right.pane.tab`        —— 该类型的正文（keyed，键 = 类型 id）
- *   3. `sidebar.right.pane.tab.title`  —— 该类型 tab 的标题
- *   4. `plugins.bundle.config`         —— 设置页里的通用配置（keyed，键 = 包名）
- * 另加一个 `guide` 入口，让用户能从右栏引导页直接打开。
- *
- * ── 为什么是右栏 tab，不是左侧栏浮窗 ────────────────────────────────
- * 旧形态：左侧栏一个图标 → 点开 `shell.overlay` 上的可拖动浮窗。
- * 用户要求改成并入宿主布局：右栏本来就是「每会话一份的停靠面」，
- * 文件、浏览器、终端、上下文都在那儿，头像面板放进去就不再是
- * 界面上多出来的一层浮游物。
- *
- * 代价（已知并接受）：
- *   - 右栏是 tab 面，切到别的 tab 就看不见头像了 → 需要「实时观看」时
- *     就把这一格停在头像 tab 上，或分栏（右栏最多两格）。
- *   - 没有会话（开始页）时右栏不渲染，头像面板也就没有。
- *
- * ── 设置页为什么是 `plugins.bundle.config` 而不是 `plugins.item` ──────
- * 后者是「官方插件」分组里加一张卡片，只有官方那四个页面用。
- * 前者是「组合包自己的配置」，渲染在组合包详情页的描述与组件列表之间 ——
- * 就是用户截图里 dsh-connect-workbuddy 那个位置。我们的插件是第三方
- * 组合包，走这条。
- *
- * 两个从 workbuddy 源码里学到的坑，这里都躲开了：
- *   - **键要注册两种写法**（裸包名 + `include:` 前缀）。宿主是精确匹配
- *     包名，装法不同名字就不同；只注册一种会「页面空白且不报错」。
- *   - **`ctx.slots.inject` 是等 slot 被声明后才跑**，所以注册不会因为
- *     设置页还没挂载而丢失 —— 这一点和我们接 `sidebar.right.pane.tab`
- *     是同一个机制。
- *
- * ── 注册写法照抄宿主自己的 `dsh-context`（活的样板，别自创）──────────
- * `inject` 只声明 `slots`，其余服务用 `ctx.inject([...], scope => ...)`
- * 现取。为什么不能把它们写进 `inject` 数组：那样插件要等该服务存在才
- * 启动，而右栏可能整块没启用 —— 服务缺席时插件会一直不生效，且没有
- * 任何报错。`ctx.inject` 是「服务在就接上、不在就等」，注册随服务生命
- * 周期自动重跑。
- */
-import type { Context } from '@deepseek-ai/cordis'
-import { Closet } from './Closet'
+import type { Context } from './hostContext'
+import { Closet, bindClosetWidth } from './Closet'
 import { GuideIcon } from './GuideIcon'
 import { Companion } from './Companion'
 import { setSidebarNavigator } from './mainOverlayMode'
@@ -65,17 +23,6 @@ const TAB_KIND = 'agentsBot'
 const TITLE = '我的衣橱'
 const DESC = '调整对话伴侣的外观、停靠方式与动作。'
 
-/**
- * 设置页在 `plugins.bundle.config` 上的注册键。
- *
- * 两种写法都注册：宿主按**包名精确匹配**，而 profile 里可能写成裸包名，
- * 也可能被 Desktop 挂成 `include:<包名>`。只注册一种的话，另一种装法下
- * 设置页会静默不出现（workbuddy 的 issue #55 就是这个）。
- *
- * 同一 key 重复注册在宿主那边是「按 key 分格的」，不会互相覆盖。
- */
-const SETTINGS_KEYS = ['dsh-agents-bot', 'include:dsh-agents-bot']
-
 export const inject = ['slots']
 
 /** 样式只注入一次，靠 data 标记去重。 */
@@ -91,14 +38,14 @@ function installStyle(): void {
 
 export function apply(ctx: Context): void {
   installStyle()
-  ctx.inject(['sessions'], (scope: any) => bindSignalSessions(scope.sessions))
-  ctx.inject(['remote'], (scope: any) => bindSystemErrorRemote(scope.remote))
+  ctx.inject(['sessions'], scope => bindSignalSessions(scope.sessions))
+  ctx.inject(['remote'], scope => bindSystemErrorRemote(scope.remote))
 
-  // One frame slot serves either the composer companion or the legacy floating pair.
+  // 主窗口仅注册当前会话伴侣。
   const disposeOverlay = ctx.slots.inject('shell.overlay', () =>
     ctx.slots.register(
       { name: 'shell.overlay', id: 'dsh-agents-bot.main-overlay-g0' },
-      Companion as never
+      Companion
     )
   )
   ctx.effect(() => () => {
@@ -107,14 +54,14 @@ export function apply(ctx: Context): void {
 
   // Public navigation service survives the sidebar body being hidden or destroyed.
   // DSH rc.5 exposes the same action used by its native resize handle.
-  ctx.inject(['layout'], (scope:Context)=>{
-    const actions=(scope as unknown as {layout?:{panels?:{setRightbar?:(px:number)=>void}}}).layout?.panels
+  ctx.inject(['layout'], scope=>{
+    const actions=scope.layout?.panels
     if(typeof actions?.setRightbar!=='function')return
     bindClosetWidth(px=>actions.setRightbar?.(px))
     return ()=>bindClosetWidth()
   })
-  ctx.inject(['sidebarRight'], (scope: Context) => {
-    const service = (scope as unknown as { sidebarRight?: { openTab: (kind: string, options?: { paneId?: string }) => void } }).sidebarRight
+  ctx.inject(['sidebarRight'], scope => {
+    const service = scope.sidebarRight
     if (!service) return
     setSidebarNavigator((kind, options) => service.openTab(kind, options))
     return () => setSidebarNavigator(undefined)
@@ -126,18 +73,14 @@ export function apply(ctx: Context): void {
    * 里面每一步都单独 try/catch 收集 disposer：宿主在注册表/席位还没就绪时
    * 会抛错，这时要能把已经成功的部分收回去，而不是留下半截注册。
    */
-  const disposeRight = ctx.inject(['sidebarRightTabs'], (scope: Context) => {
+  const disposeRight = ctx.inject(['sidebarRightTabs'], scope => {
     const registered: (() => void)[] = []
     const track = (d: unknown): void => {
       if (typeof d === 'function') registered.push(d as () => void)
     }
 
     try {
-      const tabs = (scope as unknown as {
-        sidebarRightTabs?: {
-          register?: (def: Record<string, unknown>) => () => void
-        }
-      }).sidebarRightTabs
+      const tabs = scope.sidebarRightTabs
       if (tabs === undefined || typeof tabs.register !== 'function') return
 
       // 1) 类型定义。没有 `patterns` —— 这是「页类型」而不是「资源类型」，
@@ -170,7 +113,7 @@ export function apply(ctx: Context): void {
         scope.slots.inject('sidebar.right.pane.tab', () =>
           scope.slots.register(
             { name: 'sidebar.right.pane.tab', key: TAB_ID },
-            Closet as never
+            Closet
           )
         )
       )
@@ -183,7 +126,7 @@ export function apply(ctx: Context): void {
             { name: 'sidebar.right.pane.tab.title', key: TAB_ID },
             function AvatarTitle() {
               return <span>{TITLE}</span>
-            } as never
+            }
           )
         )
       )
@@ -199,7 +142,6 @@ export function apply(ctx: Context): void {
   })
 
   ctx.effect(() => () => {
-    const d1 = disposeRight as unknown as { dispose?: () => void }
-    if (typeof d1?.dispose === 'function') d1.dispose()
+    disposeRight?.dispose?.()
   }, 'agent-avatar: right sidebar registration')
 }
