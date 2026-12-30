@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Grokbot 对话伴侣",
+    "description": "搭载 Grok Bot 原生引擎，随当前会话切换动作。DSH 隔离子页面承担逐帧绘制，减轻主界面的渲染负担。可预览 53 种动画，自定义外观、停靠方式和帧率。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

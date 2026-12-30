@@ -92,12 +92,32 @@ const pool = [
   'humming',
   'celebrate',
 ]
+const clickPool = ['happy', ...pool]
 function Pet({ point, activity }: { point: { x: number; y: number; mask: string }; activity: string }) {
   const { preview } = useDock()
   const look = useDailyLook(),
     fps = useUi('fps')
   const primary = useMemo(() => ({ ...point, look: { ...look, size: 80 } }), [point, look])
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const urgent = ['waiting', 'error', 'system_error', 'warning'].includes(activity)
+  const { mode } = useHeight()
+  const [visit, move] = useState<number>()
+  const [returning, setReturning] = useState<number>()
+  useEffect(() => {
+    if (returning === undefined) return
+    const timer = window.setTimeout(() => setReturning(undefined), 750)
+    return () => clearTimeout(timer)
+  }, [returning])
+  const arrival = useRef<number>()
+  function returnHome() {
+    setReturning(undefined)
+    clearTimeout(arrival.current)
+    move(undefined)
+  }
+  useEffect(() => () => clearTimeout(arrival.current), [])
+  useEffect(() => {
+    returnHome()
+  }, [mode, urgent, preview, reduced])
   const [reaction, react] = useState<string>()
   const [ask, show] = useState(false),
     [paused, pause] = useState(false),
@@ -105,7 +125,6 @@ function Pet({ point, activity }: { point: { x: number; y: number; mask: string 
   const last = useRef(''),
     single = useRef<number>(),
     root = useRef<HTMLDivElement>(null)
-  const urgent = ['waiting', 'error', 'system_error', 'warning'].includes(activity)
   useEffect(() => {
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => setReduced(mq.matches)
@@ -126,9 +145,13 @@ function Pet({ point, activity }: { point: { x: number; y: number; mask: string 
   }, [urgent, preview])
   useEffect(() => {
     if (!reaction) return
-    const t = setTimeout(() => react(undefined), reaction === 'happy' ? 1550 : 2600)
+    const t = setTimeout(() => {
+      react(undefined)
+      setReturning(visit)
+      move(undefined)
+    }, reaction === 'happy' ? 1550 : 2600)
     return () => clearTimeout(t)
-  }, [reaction])
+  }, [reaction, visit])
   useEffect(() => {
     if (!ask) {
       root.current?.querySelector<HTMLElement>('.grok-invite :focus')?.blur()
@@ -149,7 +172,13 @@ function Pet({ point, activity }: { point: { x: number; y: number; mask: string 
       document.removeEventListener('keydown', esc)
     }
   }, [ask, paused])
+  function randomReaction(animations: string[]) {
+    const choices = animations.filter((x) => x !== last.current)
+    last.current = choices[Math.floor(Math.random() * choices.length)]
+    react(last.current)
+  }
   function invite() {
+    returnHome()
     clearTimeout(single.current)
     single.current = undefined
     if (!urgent && !ask) {
@@ -158,10 +187,10 @@ function Pet({ point, activity }: { point: { x: number; y: number; mask: string 
       show(true)
     }
   }
-  const { mode } = useHeight()
+
   const left = point.x + 40 < innerWidth / 2 ? point.x + 77 : point.x - 173
   return (
-    <div className="davf-g1-shell grok-companion" data-testid="companion" data-height={mode}>
+    <div className="davf-g1-shell grok-companion" data-testid="companion" data-height={visit ?? mode} data-return={returning}>
       <div className="pet-clip" style={{ clipPath: point.mask }}>
         <div className="pet-motion">
           <MainAnimationLayer
@@ -204,7 +233,14 @@ function Pet({ point, activity }: { point: { x: number; y: number; mask: string 
                 }
                 single.current = window.setTimeout(() => {
                   single.current = undefined
-                  react('happy')
+                  if (reduced || preview) return randomReaction(clickPool)
+                  clearTimeout(arrival.current)
+                  react(undefined)
+                  const current = visit ?? mode
+                  const targets = [0, 1, 2].filter((h) => h !== mode && h !== current)
+                  setReturning(undefined)
+                  move(targets[Math.floor(Math.random() * targets.length)])
+                  arrival.current = window.setTimeout(() => randomReaction(clickPool), 340)
                 }, 310)
               }}
             />
@@ -260,9 +296,7 @@ function Pet({ point, activity }: { point: { x: number; y: number; mask: string 
               style={{ flex: 1 }}
               onClick={() => {
                 show(false)
-                const choices = pool.filter((x) => x !== last.current)
-                last.current = choices[Math.floor(Math.random() * choices.length)]
-                react(last.current)
+                randomReaction(pool)
               }}
             >
               不是

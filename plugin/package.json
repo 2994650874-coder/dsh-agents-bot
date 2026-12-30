@@ -1,7 +1,7 @@
 {
   "name": "dsh-agents-bot",
-  "version": "0.5.0",
-  "description": "Grokbot 对话伴侣与衣橱，跟随当前会话，支持每日换装和停靠轮换。",
+  "version": "0.5.1",
+  "description": "搭载 Grok Bot 原生引擎，随当前会话切换动作。DSH 隔离子页面承担逐帧绘制，减轻主界面的渲染负担。可预览 53 种动画，自定义外观、停靠方式和帧率。",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -17,13 +17,20 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib",
     "cordis.patch.yml",
     "LICENSE-bloub-MIT.txt",
-    "NOTICE-GrokBot.txt"
+    "NOTICE-GrokBot.txt",
+    "locale",
+    "docs",
+    "icon.svg",
+    "locale",
+    "docs",
+    "icon.svg"
   ],
   "scripts": {
     "build": "npm --prefix .. run build",
@@ -44,5 +51,6 @@
       ],
       "platform": "web"
     }
-  }
+  },
+  "icon": "./icon.svg"
 }

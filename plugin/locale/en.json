@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Grokbot Companion",
+    "description": "Follow your active chat with the native Grok Bot engine. DSH isolates animation rendering in a separate frame. Preview 53 animations and customize outfits, position and frame rate.",
+    "detail": "docs/DETAIL.md"
+  }
+}

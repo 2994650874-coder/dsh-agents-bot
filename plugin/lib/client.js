@@ -5791,7 +5791,7 @@ window.__ModuleLoader__.load({
       }, [snapshot3, onUnavailable]);
       (0, import_react10.useEffect)(() => {
         const target = frame.current;
-        const capability = true ? "7cac850a3716a7dc37400f82ec34a108401f26d18107c28c4212f23f36eae4ab" : "";
+        const capability = true ? "cbcacfa48a5824dbe1bf67f99b050264d5ff80e00b8bfe53101ff3c2f993e123" : "";
         if (!target || window.location.origin !== PARENT_ORIGIN || !/^[a-f0-9]{64}$/.test(capability)) {
           onUnavailable("独立画面入口未通过验证");
           return;
@@ -6163,15 +6163,34 @@ window.__ModuleLoader__.load({
       "humming",
       "celebrate"
     ];
+    var clickPool = ["happy", ...pool];
     function Pet({ point, activity }) {
       const { preview } = useDock();
       const look2 = useDailyLook(), fps = useUi("fps");
       const primary = (0, import_react13.useMemo)(() => ({ ...point, look: { ...look2, size: 80 } }), [point, look2]);
       const [reduced2, setReduced] = (0, import_react13.useState)(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const urgent = ["waiting", "error", "system_error", "warning"].includes(activity);
+      const { mode } = useHeight();
+      const [visit, move] = (0, import_react13.useState)();
+      const [returning, setReturning] = (0, import_react13.useState)();
+      (0, import_react13.useEffect)(() => {
+        if (returning === void 0) return;
+        const timer3 = window.setTimeout(() => setReturning(void 0), 750);
+        return () => clearTimeout(timer3);
+      }, [returning]);
+      const arrival = (0, import_react13.useRef)();
+      function returnHome() {
+        setReturning(void 0);
+        clearTimeout(arrival.current);
+        move(void 0);
+      }
+      (0, import_react13.useEffect)(() => () => clearTimeout(arrival.current), []);
+      (0, import_react13.useEffect)(() => {
+        returnHome();
+      }, [mode, urgent, preview, reduced2]);
       const [reaction, react] = (0, import_react13.useState)();
       const [ask, show] = (0, import_react13.useState)(false), [paused, pause] = (0, import_react13.useState)(false), [error, fail] = (0, import_react13.useState)(false);
       const last = (0, import_react13.useRef)(""), single = (0, import_react13.useRef)(), root = (0, import_react13.useRef)(null);
-      const urgent = ["waiting", "error", "system_error", "warning"].includes(activity);
       (0, import_react13.useEffect)(() => {
         const mq = matchMedia("(prefers-reduced-motion: reduce)");
         const update2 = () => setReduced(mq.matches);
@@ -6192,9 +6211,13 @@ window.__ModuleLoader__.load({
       }, [urgent, preview]);
       (0, import_react13.useEffect)(() => {
         if (!reaction) return;
-        const t = setTimeout(() => react(void 0), reaction === "happy" ? 1550 : 2600);
+        const t = setTimeout(() => {
+          react(void 0);
+          setReturning(visit);
+          move(void 0);
+        }, reaction === "happy" ? 1550 : 2600);
         return () => clearTimeout(t);
-      }, [reaction]);
+      }, [reaction, visit]);
       (0, import_react13.useEffect)(() => {
         if (!ask) {
           root.current?.querySelector(".grok-invite :focus")?.blur();
@@ -6215,7 +6238,13 @@ window.__ModuleLoader__.load({
           document.removeEventListener("keydown", esc);
         };
       }, [ask, paused]);
+      function randomReaction(animations) {
+        const choices = animations.filter((x) => x !== last.current);
+        last.current = choices[Math.floor(Math.random() * choices.length)];
+        react(last.current);
+      }
       function invite() {
+        returnHome();
         clearTimeout(single.current);
         single.current = void 0;
         if (!urgent && !ask) {
@@ -6224,9 +6253,8 @@ window.__ModuleLoader__.load({
           show(true);
         }
       }
-      const { mode } = useHeight();
       const left = point.x + 40 < innerWidth / 2 ? point.x + 77 : point.x - 173;
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "davf-g1-shell grok-companion", "data-testid": "companion", "data-height": mode, children: [
+      return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "davf-g1-shell grok-companion", "data-testid": "companion", "data-height": visit ?? mode, "data-return": returning, children: [
         /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-clip", style: { clipPath: point.mask }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "pet-motion", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
           MainAnimationLayer,
           {
@@ -6268,7 +6296,14 @@ window.__ModuleLoader__.load({
                 }
                 single.current = window.setTimeout(() => {
                   single.current = void 0;
-                  react("happy");
+                  if (reduced2 || preview) return randomReaction(clickPool);
+                  clearTimeout(arrival.current);
+                  react(void 0);
+                  const current = visit ?? mode;
+                  const targets = [0, 1, 2].filter((h) => h !== mode && h !== current);
+                  setReturning(void 0);
+                  move(targets[Math.floor(Math.random() * targets.length)]);
+                  arrival.current = window.setTimeout(() => randomReaction(clickPool), 340);
                 }, 310);
               }
             }
@@ -6327,9 +6362,7 @@ window.__ModuleLoader__.load({
                       style: { flex: 1 },
                       onClick: () => {
                         show(false);
-                        const choices = pool.filter((x) => x !== last.current);
-                        last.current = choices[Math.floor(Math.random() * choices.length)];
-                        react(last.current);
+                        randomReaction(pool);
                       },
                       children: "不是"
                     }
@@ -6376,7 +6409,7 @@ window.__ModuleLoader__.load({
     @media(prefers-reduced-motion:reduce){.master input:before,.cycle i:before,.daytog i:after,.unused-rail input:before{transition:none}}\r
 
     }
-    .grok-companion .pet-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}.grok-companion .pet-motion{position:absolute;top:0;left:0;width:100%;height:100dvh;transition:translate .32s ease;pointer-events:none}.grok-companion[data-height="1"] .pet-motion{translate:0 -14px;animation:grokBob 3s ease-in-out infinite}.grok-companion[data-height="2"] .pet-motion{translate:0 16px}@keyframes grokBob{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.pet-motion,.segments span,.cycle i:before{animation:none!important;transition:none!important}}\r
+    .grok-companion .pet-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}@property --grok-bob-amplitude{syntax:'<length>';inherits:false;initial-value:0px}.grok-companion .pet-motion{position:absolute;top:0;left:0;width:100%;height:100dvh;transition:translate .32s ease;pointer-events:none}.grok-companion[data-height="1"] .pet-motion{translate:0 -14px;--grok-bob-amplitude:-6px;animation:grokBob 3s ease-in-out infinite}.grok-companion[data-height="2"] .pet-motion{translate:0 16px}.grok-companion[data-return] .pet-motion{transition:translate .68s cubic-bezier(.37,0,.22,1),--grok-bob-amplitude .68s ease-in-out}.grok-companion[data-return='1'] .pet-motion{animation:grokBob 3s ease-in-out infinite}@keyframes grokBob{50%{transform:translateY(var(--grok-bob-amplitude))}}@media(prefers-reduced-motion:reduce){.pet-motion,.segments span,.cycle i:before{animation:none!important;transition:none!important}}\r
     .grok-companion .grok-invite{border:1px solid var(--dsw-alias-border-l2,#8883);transition:transform 230ms cubic-bezier(.22,1.3,.4,1),opacity 150ms,visibility 0s;visibility:visible;opacity:1;transform:scale(1)}
     .grok-companion .grok-invite[aria-hidden=true]{visibility:hidden;opacity:0;transform:scale(.55) translateY(8px);transition:transform 175ms cubic-bezier(.6,0,.8,.4),opacity 150ms,visibility 0s 175ms}
     .grok-closet .cycle{flex-wrap:wrap;gap:6px}
